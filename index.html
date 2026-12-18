@@ -23,7 +23,7 @@
     .card-box {
       background: #1e293b;
       border-radius: 20px;
-      padding: 30px 20px;
+      padding: 28px 20px;
       max-width: 400px;
       width: 100%;
       box-shadow: 0 10px 25px rgba(0,0,0,0.5);
@@ -34,27 +34,81 @@
       padding: 6px 16px;
       border-radius: 20px;
       font-weight: bold;
-      font-size: 1.1rem;
+      font-size: 1rem;
       display: inline-block;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
+    }
+    .mode-pill {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      display: inline-block;
+      margin-bottom: 16px;
+      cursor: pointer;
     }
     h1 {
-      font-size: 1.4rem;
-      margin: 0 0 25px 0;
+      font-size: 1.35rem;
+      margin: 0 0 18px 0;
+      color: #e2e8f0;
+    }
+    p.desc {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      margin: 0 0 22px 0;
+    }
+    #questionBox {
+      display: none;
+      background: #0f172a;
+      border: 2px solid #facc15;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+      animation: fadeIn 0.35s ease-in-out;
+    }
+    .q-main {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #facc15;
+      margin: 0 0 6px 0;
+    }
+    .q-sub {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin: 0;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     button {
       width: 100%;
-      padding: 16px;
-      font-size: 1.1rem;
+      padding: 15px;
+      font-size: 1.05rem;
       font-weight: bold;
       border: none;
       border-radius: 12px;
       cursor: pointer;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       transition: transform 0.1s;
     }
     button:active {
       transform: scale(0.98);
+    }
+    .mode-btn {
+      background-color: #334155;
+      color: #f8fafc;
+      border: 2px solid #475569;
+      text-align: left;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mode-btn:hover {
+      border-color: #facc15;
     }
     #playBtn {
       background-color: #22c55e;
@@ -68,7 +122,15 @@
       background-color: #f59e0b;
       color: #451a03;
       margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    #changeModeBtn {
+      background-color: transparent;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding: 8px;
       margin-bottom: 0;
+      text-decoration: underline;
     }
     #closeScannerBtn {
       background-color: #ef4444;
@@ -78,28 +140,32 @@
     }
     #answerBox {
       display: none;
-      margin-top: 20px;
-      padding-top: 20px;
+      margin-top: 18px;
+      padding-top: 18px;
       border-top: 2px dashed #475569;
     }
-    .year {
-      font-size: 3rem;
+    .ans-item {
+      margin: 8px 0;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      transition: all 0.2s;
+    }
+    /* Zvýrazněná hlavní odpověď podle zvoleného režimu */
+    .ans-highlight {
+      font-size: 2.2rem;
       font-weight: 900;
       color: #facc15;
-      margin: 10px 0;
+      margin: 14px 0;
+      line-height: 1.2;
+      background: rgba(250, 204, 21, 0.1);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
     }
-    .movie {
-      font-size: 1.3rem;
-      font-weight: bold;
-      color: #ffffff;
+    .ans-year-big {
+      font-size: 3.1rem;
     }
-    .song {
-      font-size: 1rem;
-      color: #cbd5e1;
-      margin-top: 8px;
-      font-style: italic;
-    }
-    #scannerBox {
+    #modeBox, #gameBox, #scannerBox {
       display: none;
     }
     #reader {
@@ -120,26 +186,63 @@
 </head>
 <body>
 
+<!-- 1. ÚVODNÍ OBRAZOVKA: VÝBĚR REŽIMU HRY -->
+<div class="card-box" id="modeBox">
+  <div class="badge">Pohádkový Hitster</div>
+  <h1>Vyber herní režim</h1>
+  <p class="desc">Co budeme dnes při poslechu písniček hádat?</p>
+
+  <button class="mode-btn" onclick="selectMode('year')">
+    <span>📅 <strong>Rok premiéry</strong><br><small style="color:#94a3b8;font-weight:normal;">Řazení karet do časové osy</small></span>
+    <span>▶</span>
+  </button>
+
+  <button class="mode-btn" onclick="selectMode('movie')">
+    <span>🎬 <strong>Název pohádky / filmu</strong><br><small style="color:#94a3b8;font-weight:normal;">Poznej, odkud písnička je</small></span>
+    <span>▶</span>
+  </button>
+
+  <button class="mode-btn" onclick="selectMode('artist')">
+    <span>🎤 <strong>Zpěvák / Autor</strong><br><small style="color:#94a3b8;font-weight:normal;">Kdo písničku zpívá nebo složil</small></span>
+    <span>▶</span>
+  </button>
+</div>
+
+<!-- 2. HERNÍ KARTA -->
 <div class="card-box" id="gameBox">
-  <div class="badge" id="cardBadge">Karta #--</div>
-  <h1>Poslouchej a zařaď do časové osy!</h1>
+  <div>
+    <span class="badge" id="cardBadge">Karta #--</span>
+  </div>
+  <div>
+    <span class="mode-pill" id="modeIndicator" onclick="openModeMenu()">Režim: Rok premiéry ⚙</span>
+  </div>
+
+  <h1 id="topInstruction">Spusť písničku a pozorně poslouchej!</h1>
+
+  <div id="questionBox">
+    <p class="q-main" id="qMainText">🤔 Z jakého roku je film?</p>
+    <p class="q-sub" id="qSubText">Zařaď kartu do časové osy</p>
+  </div>
 
   <button id="playBtn" onclick="togglePlay()">▶ Přehrát / Pozastavit</button>
   <button id="revealBtn" onclick="showAnswer()">👁 Odhalit odpověď</button>
 
   <div id="answerBox">
-    <div class="movie" id="movieText"></div>
-    <div class="year" id="yearText"></div>
-    <div class="song" id="songText"></div>
+    <div id="ansPrimary" class="ans-highlight"></div>
+    <div id="ansSecondary1" class="ans-item"></div>
+    <div id="ansSecondary2" class="ans-item"></div>
+
     <button id="nextBtn" onclick="startScanner()">📷 Pokračovat (Skenovat další)</button>
+    <button id="changeModeBtn" onclick="openModeMenu()">Změnit herní režim</button>
   </div>
 </div>
 
+<!-- 3. ČTEČKA QR KÓDŮ -->
 <div class="card-box" id="scannerBox">
   <div class="badge">Čtečka karet</div>
-  <h1>Namiř kameru na další QR kód</h1>
+  <h1>Namiř kameru na QR kód karty</h1>
   <div id="reader"></div>
-  <button id="closeScannerBtn" onclick="stopScanner()">✖ Zpět na kartu</button>
+  <button id="closeScannerBtn" onclick="cancelScanner()">✖ Zpět</button>
 </div>
 
 <div id="player-wrapper">
@@ -148,19 +251,97 @@
 
 <script>
   const songs = {
-    "1": { ytId: "W-GfjYleff4", start: 0, year: "1951", movie: "Císařův pekař – Pekařův císař", song: "Ten dělá to a ten zas tohle (Jan Werich)" },
-    "2": { ytId: "fMWSRl_m08A", start: 0, year: "1952", movie: "Pyšná princezna", song: "Rozvíjej se, poupátko (Vladimír Ráž)" },
-    "3": { ytId: "ejuBIGSHVE0", start: 0, year: "1954", movie: "Byl jednou jeden král", song: "Rybářova píseň (Vladimír Ráž)" }
+    "1": { ytId: "W-GfjYleff4", start: 0, year: "1951", movie: "Císařův pekař – Pekařův císař", song: "Ten dělá to a ten zas tohle", artist: "Jan Werich" },
+    "2": { ytId: "fMWSRl_m08A", start: 0, year: "1952", movie: "Pyšná princezna", song: "Rozvíjej se, poupátko", artist: "Vladimír Ráž" },
+    "3": { ytId: "ejuBIGSHVE0", start: 0, year: "1954", movie: "Byl jednou jeden král", song: "Rybářova píseň", artist: "Vladimír Ráž" }
   };
 
   const urlParams = new URLSearchParams(window.location.search);
-  const currentId = urlParams.get('id') || "1";
-  const data = songs[currentId] || songs["1"];
+  const currentId = urlParams.get('id');
+  let gameMode = localStorage.getItem('hitster_mode') || 'year';
 
-  document.getElementById("cardBadge").innerText = "Karta #" + currentId.padStart(2, '0');
-  document.getElementById("movieText").innerText = data.movie;
-  document.getElementById("yearText").innerText = data.year;
-  document.getElementById("songText").innerText = data.song;
+  const modeConfig = {
+    year: {
+      label: "Režim: Rok premiéry ⚙",
+      qMain: "🤔 Z jakého roku je film?",
+      qSub: "Zařaď kartu na správné místo v časové ose"
+    },
+    movie: {
+      label: "Režim: Pohádka / Film ⚙",
+      qMain: "🎬 Z jaké pohádky nebo filmu je píseň?",
+      qSub: "Uhodni název filmu, ze kterého melodie pochází"
+    },
+    artist: {
+      label: "Režim: Zpěvák / Autor ⚙",
+      qMain: "🎤 Kdo tuto písničku zpívá (nebo složil)?",
+      qSub: "Poznej hlas interpreta nebo autora hudby"
+    }
+  };
+
+  // Rozhodnutí, co zobrazit po otevření stránky
+  if (!currentId) {
+    // Otevřeno bez ?id= (úvodní obrazovka)
+    document.getElementById("modeBox").style.display = "block";
+  } else {
+    // Otevřeno z QR kódu konkrétní karty
+    initCard(currentId);
+  }
+
+  function selectMode(mode) {
+    gameMode = mode;
+    localStorage.setItem('hitster_mode', mode);
+    if (currentId) {
+      initCard(currentId);
+    } else {
+      // Pokud jsme na úvodní obrazovce, rovnou spustíme skener na 1. kartu!
+      startScanner(true);
+    }
+  }
+
+  function openModeMenu() {
+    if (player && typeof player.pauseVideo === 'function') {
+      player.pauseVideo();
+      isPlaying = false;
+    }
+    document.getElementById("gameBox").style.display = "none";
+    document.getElementById("scannerBox").style.display = "none";
+    document.getElementById("modeBox").style.display = "block";
+  }
+
+  function initCard(id) {
+    document.getElementById("modeBox").style.display = "none";
+    document.getElementById("scannerBox").style.display = "none";
+    document.getElementById("gameBox").style.display = "block";
+
+    const data = songs[id] || songs["1"];
+    const cfg = modeConfig[gameMode] || modeConfig.year;
+
+    document.getElementById("cardBadge").innerText = "Karta #" + id.padStart(2, '0');
+    document.getElementById("modeIndicator").innerText = cfg.label;
+    document.getElementById("qMainText").innerText = cfg.qMain;
+    document.getElementById("qSubText").innerText = cfg.qSub;
+
+    const primaryEl = document.getElementById("ansPrimary");
+    const sec1El = document.getElementById("ansSecondary1");
+    const sec2El = document.getElementById("ansSecondary2");
+
+    primaryEl.className = "ans-highlight";
+
+    if (gameMode === 'year') {
+      primaryEl.classList.add("ans-year-big");
+      primaryEl.innerText = data.year;
+      sec1El.innerHTML = "<strong>" + data.movie + "</strong>";
+      sec2El.innerText = data.song + " (" + data.artist + ")";
+    } else if (gameMode === 'movie') {
+      primaryEl.innerText = data.movie;
+      sec1El.innerHTML = "Rok premiéry: <strong>" + data.year + "</strong>";
+      sec2El.innerText = data.song + " (" + data.artist + ")";
+    } else if (gameMode === 'artist') {
+      primaryEl.innerText = data.artist;
+      sec1El.innerHTML = "Pohádka: <strong>" + data.movie + "</strong> (" + data.year + ")";
+      sec2El.innerText = "Píseň: " + data.song;
+    }
+  }
 
   var tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
@@ -171,6 +352,8 @@
   var isPlaying = false;
 
   function onYouTubeIframeAPIReady() {
+    if (!currentId) return;
+    const data = songs[currentId] || songs["1"];
     player = new YT.Player('player', {
       height: '100',
       width: '100',
@@ -194,21 +377,30 @@
       player.playVideo();
       isPlaying = true;
       document.getElementById("playBtn").innerText = "⏸ Pozastavit";
+      document.getElementById("topInstruction").style.display = "none";
+      if (document.getElementById("answerBox").style.display !== "block") {
+        document.getElementById("questionBox").style.display = "block";
+      }
     }
   }
 
   function showAnswer() {
+    document.getElementById("questionBox").style.display = "none";
+    document.getElementById("topInstruction").style.display = "none";
     document.getElementById("answerBox").style.display = "block";
     document.getElementById("revealBtn").style.display = "none";
   }
 
   let html5QrCode;
+  let fromHome = false;
 
-  function startScanner() {
+  function startScanner(startedFromHome = false) {
+    fromHome = startedFromHome;
     if (player && typeof player.pauseVideo === 'function') {
       player.pauseVideo();
       isPlaying = false;
     }
+    document.getElementById("modeBox").style.display = "none";
     document.getElementById("gameBox").style.display = "none";
     document.getElementById("scannerBox").style.display = "block";
 
@@ -224,16 +416,20 @@
       (errorMessage) => {}
     ).catch((err) => {
       alert("Nepodařilo se spustit kameru. Zkontrolujte prosím oprávnění prohlížeče.");
-      stopScanner();
+      cancelScanner();
     });
   }
 
-  function stopScanner() {
+  function cancelScanner() {
     if (html5QrCode) {
       html5QrCode.stop().catch(() => {});
     }
     document.getElementById("scannerBox").style.display = "none";
-    document.getElementById("gameBox").style.display = "block";
+    if (fromHome || !currentId) {
+      document.getElementById("modeBox").style.display = "block";
+    } else {
+      document.getElementById("gameBox").style.display = "block";
+    }
   }
 </script>
 
