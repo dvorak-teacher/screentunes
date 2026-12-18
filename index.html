@@ -188,7 +188,7 @@
 
 <!-- 1. ÚVODNÍ OBRAZOVKA: VÝBĚR REŽIMU HRY -->
 <div class="card-box" id="modeBox">
-  <div class="badge">Pohádkový Hitster</div>
+  <div class="badge">ScreenTunes</div>
   <h1>Vyber herní režim</h1>
   <p class="desc">Co budeme dnes při poslechu písniček hádat?</p>
 
@@ -258,7 +258,7 @@
 
   const urlParams = new URLSearchParams(window.location.search);
   const currentId = urlParams.get('id');
-  let gameMode = localStorage.getItem('hitster_mode') || 'year';
+  let gameMode = localStorage.getItem('screentunes_mode') || 'year';
 
   const modeConfig = {
     year: {
@@ -289,7 +289,7 @@
 
   function selectMode(mode) {
     gameMode = mode;
-    localStorage.setItem('hitster_mode', mode);
+    localStorage.setItem('screentunes_mode', mode);
     if (currentId) {
       initCard(currentId);
     } else {
