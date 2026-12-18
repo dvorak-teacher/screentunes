@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ScreenTuns</title>
+  <title>ScreenTunes</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     body {
@@ -21,12 +21,37 @@
       box-sizing: border-box;
     }
     .card-box {
+      position: relative;
       background: #1e293b;
       border-radius: 20px;
-      padding: 28px 20px;
+      padding: 28px 20px 44px 20px;
       max-width: 400px;
       width: 100%;
       box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      box-sizing: border-box;
+    }
+    .brand-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      margin: 0 0 6px 0;
+      color: #facc15;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.25);
+    }
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0 0 20px 0;
+      font-weight: 600;
+    }
+    .brand-mini {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #facc15;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
     }
     .badge {
       background: #334155;
@@ -50,8 +75,8 @@
       cursor: pointer;
     }
     h1 {
-      font-size: 1.35rem;
-      margin: 0 0 18px 0;
+      font-size: 1.3rem;
+      margin: 0 0 14px 0;
       color: #e2e8f0;
     }
     p.desc {
@@ -150,7 +175,6 @@
       font-size: 1.05rem;
       transition: all 0.2s;
     }
-    /* Zvýrazněná hlavní odpověď podle zvoleného režimu */
     .ans-highlight {
       font-size: 2.2rem;
       font-weight: 900;
@@ -164,6 +188,17 @@
     }
     .ans-year-big {
       font-size: 3.1rem;
+    }
+    /* Monogram L v D kurzívou */
+    .monogram-dl {
+      position: absolute;
+      right: 18px;
+      bottom: 12px;
+      width: 28px;
+      height: 28px;
+      opacity: 0.55;
+      color: #cbd5e1;
+      pointer-events: none;
     }
     #modeBox, #gameBox, #scannerBox {
       display: none;
@@ -186,9 +221,9 @@
 </head>
 <body>
 
-<!-- 1. ÚVODNÍ OBRAZOVKA: VÝBĚR REŽIMU HRY -->
 <div class="card-box" id="modeBox">
-  <div class="badge">ScreenTunes</div>
+  <div class="brand-title">ScreenTunes</div>
+  <div class="brand-subtitle">Hudební filmová hra</div>
   <h1>Vyber herní režim</h1>
   <p class="desc">Co budeme dnes při poslechu písniček hádat?</p>
 
@@ -206,10 +241,17 @@
     <span>🎤 <strong>Zpěvák / Autor</strong><br><small style="color:#94a3b8;font-weight:normal;">Kdo písničku zpívá nebo složil</small></span>
     <span>▶</span>
   </button>
+
+  <svg class="monogram-dl" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-label="DL monogram">
+    <g transform="skewX(-12) translate(8, 0)">
+      <path d="M12 8 H28 C44 8 50 17 50 30 C50 43 44 52 28 52 H12 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M22 18 V42 H37" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
 </div>
 
-<!-- 2. HERNÍ KARTA -->
 <div class="card-box" id="gameBox">
+  <div class="brand-mini">ScreenTunes</div>
   <div>
     <span class="badge" id="cardBadge">Karta #--</span>
   </div>
@@ -232,17 +274,31 @@
     <div id="ansSecondary1" class="ans-item"></div>
     <div id="ansSecondary2" class="ans-item"></div>
 
-    <button id="nextBtn" onclick="startScanner()">📷 Pokračovat (Skenovat další)</button>
+    <button id="nextBtn" onclick="startScanner(false)">📷 Pokračovat (Skenovat další)</button>
     <button id="changeModeBtn" onclick="openModeMenu()">Změnit herní režim</button>
   </div>
+
+  <svg class="monogram-dl" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-label="DL monogram">
+    <g transform="skewX(-12) translate(8, 0)">
+      <path d="M12 8 H28 C44 8 50 17 50 30 C50 43 44 52 28 52 H12 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M22 18 V42 H37" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
 </div>
 
-<!-- 3. ČTEČKA QR KÓDŮ -->
 <div class="card-box" id="scannerBox">
+  <div class="brand-mini">ScreenTunes</div>
   <div class="badge">Čtečka karet</div>
   <h1>Namiř kameru na QR kód karty</h1>
   <div id="reader"></div>
   <button id="closeScannerBtn" onclick="cancelScanner()">✖ Zpět</button>
+
+  <svg class="monogram-dl" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-label="DL monogram">
+    <g transform="skewX(-12) translate(8, 0)">
+      <path d="M12 8 H28 C44 8 50 17 50 30 C50 43 44 52 28 52 H12 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M22 18 V42 H37" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
 </div>
 
 <div id="player-wrapper">
@@ -278,12 +334,9 @@
     }
   };
 
-  // Rozhodnutí, co zobrazit po otevření stránky
   if (!currentId) {
-    // Otevřeno bez ?id= (úvodní obrazovka)
     document.getElementById("modeBox").style.display = "block";
   } else {
-    // Otevřeno z QR kódu konkrétní karty
     initCard(currentId);
   }
 
@@ -293,7 +346,6 @@
     if (currentId) {
       initCard(currentId);
     } else {
-      // Pokud jsme na úvodní obrazovce, rovnou spustíme skener na 1. kartu!
       startScanner(true);
     }
   }
@@ -316,7 +368,7 @@
     const data = songs[id] || songs["1"];
     const cfg = modeConfig[gameMode] || modeConfig.year;
 
-    document.getElementById("cardBadge").innerText = "Karta #" + id.padStart(2, '0');
+    document.getElementById("cardBadge").innerText = "Karta #" + String(id).padStart(2, '0');
     document.getElementById("modeIndicator").innerText = cfg.label;
     document.getElementById("qMainText").innerText = cfg.qMain;
     document.getElementById("qSubText").innerText = cfg.qSub;
@@ -394,6 +446,20 @@
   let html5QrCode;
   let fromHome = false;
 
+  function resolveQrTarget(decodedText) {
+    const trimmed = decodedText.trim();
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    if (trimmed.startsWith('?')) {
+      return window.location.pathname + trimmed;
+    }
+    if (/^\d+$/.test(trimmed)) {
+      return window.location.pathname + '?id=' + encodeURIComponent(trimmed);
+    }
+    return trimmed;
+  }
+
   function startScanner(startedFromHome = false) {
     fromHome = startedFromHome;
     if (player && typeof player.pauseVideo === 'function') {
@@ -404,13 +470,20 @@
     document.getElementById("gameBox").style.display = "none";
     document.getElementById("scannerBox").style.display = "block";
 
+    if (html5QrCode) {
+      html5QrCode.clear();
+    }
     html5QrCode = new Html5Qrcode("reader");
     html5QrCode.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 220, height: 220 } },
       (decodedText) => {
+        const targetUrl = resolveQrTarget(decodedText);
         html5QrCode.stop().then(() => {
-          window.location.href = decodedText;
+          html5QrCode.clear();
+          window.location.href = targetUrl;
+        }).catch(() => {
+          window.location.href = targetUrl;
         });
       },
       (errorMessage) => {}
@@ -422,7 +495,9 @@
 
   function cancelScanner() {
     if (html5QrCode) {
-      html5QrCode.stop().catch(() => {});
+      html5QrCode.stop().then(() => {
+        html5QrCode.clear();
+      }).catch(() => {});
     }
     document.getElementById("scannerBox").style.display = "none";
     if (fromHome || !currentId) {
