@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pohádkový Hitster</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card-box {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 30px 20px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .badge {
+      background: #334155;
+      color: #94a3b8;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 25px 0;
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 15px;
+      transition: transform 0.1s;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    #playBtn {
+      background-color: #22c55e;
+      color: #052e16;
+    }
+    #revealBtn {
+      background-color: #3b82f6;
+      color: white;
+    }
+    #answerBox {
+      display: none;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px dashed #475569;
+    }
+    .year {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #facc15;
+      margin: 10px 0;
+    }
+    .movie {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #ffffff;
+    }
+    .song {
+      font-size: 1rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+      font-style: italic;
+    }
+    #player-wrapper {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card-box">
+  <div class="badge" id="cardBadge">Karta #--</div>
+  <h1>Poslouchej a zařaď do časové osy!</h1>
+
+  <button id="playBtn" onclick="togglePlay()">▶ Přehrát / Pozastavit</button>
+  <button id="revealBtn" onclick="showAnswer()">👁 Odhalit odpověď</button>
+
+  <div id="answerBox">
+    <div class="movie" id="movieText"></div>
+    <div class="year" id="yearText"></div>
+    <div class="song" id="songText"></div>
+  </div>
+</div>
+
+<div id="player-wrapper">
+  <div id="player"></div>
+</div>
+
+<script>
+  // DATABÁZE PÍSNIČEK
+  const songs = {
+    "1": { ytId: "W-GfjYleff4", start: 0, year: "1951", movie: "Císařův pekař – Pekařův císař", song: "Ten dělá to a ten zas tohle (Jan Werich)" },
+    "2": { ytId: "fMWSRl_m08A", start: 0, year: "1952", movie: "Pyšná princezna", song: "Rozvíjej se, poupátko (Vladimír Ráž)" },
+    "3": { ytId: "ejuBIGSHVE0", start: 0, year: "1954", movie: "Byl jednou jeden král", song: "Rybářova píseň (Vladimír Ráž)" }
+  };
+
+  // Získání čísla karty z adresy (?id=1, ?id=2, ...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const currentId = urlParams.get('id') || "1";
+  const data = songs[currentId] || songs["1"];
+
+  document.getElementById("cardBadge").innerText = "Karta #" + currentId.padStart(2, '0');
+  document.getElementById("movieText").innerText = data.movie;
+  document.getElementById("yearText").innerText = data.year;
+  document.getElementById("songText").innerText = data.song;
+
+  // Načtení YouTube API na pozadí
+  var tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  var firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+  var player;
+  var isPlaying = false;
+
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+      height: '100',
+      width: '100',
+      videoId: data.ytId,
+      playerVars: {
+        'start': data.start,
+        'controls': 0,
+        'disablekb': 1,
+        'playsinline': 1
+      }
+    });
+  }
+
+  function togglePlay() {
+    if (!player || typeof player.playVideo !== 'function') return;
+    if (isPlaying) {
+      player.pauseVideo();
+      isPlaying = false;
+      document.getElementById("playBtn").innerText = "▶ Pokračovat v přehrávání";
+    } else {
+      player.playVideo();
+      isPlaying = true;
+      document.getElementById("playBtn").innerText = "⏸ Pozastavit";
+    }
+  }
+
+  function showAnswer() {
+    document.getElementById("answerBox").style.display = "block";
+    document.getElementById("revealBtn").style.display = "none";
+  }
+</script>
+
+</body>
+</html>
