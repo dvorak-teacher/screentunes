@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pohádkový Hitster</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -63,6 +64,18 @@
       background-color: #3b82f6;
       color: white;
     }
+    #nextBtn {
+      background-color: #f59e0b;
+      color: #451a03;
+      margin-top: 20px;
+      margin-bottom: 0;
+    }
+    #closeScannerBtn {
+      background-color: #ef4444;
+      color: white;
+      margin-top: 15px;
+      margin-bottom: 0;
+    }
     #answerBox {
       display: none;
       margin-top: 20px;
@@ -86,6 +99,15 @@
       margin-top: 8px;
       font-style: italic;
     }
+    #scannerBox {
+      display: none;
+    }
+    #reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
     #player-wrapper {
       position: absolute;
       width: 1px;
@@ -98,7 +120,7 @@
 </head>
 <body>
 
-<div class="card-box">
+<div class="card-box" id="gameBox">
   <div class="badge" id="cardBadge">Karta #--</div>
   <h1>Poslouchej a zařaď do časové osy!</h1>
 
@@ -109,7 +131,15 @@
     <div class="movie" id="movieText"></div>
     <div class="year" id="yearText"></div>
     <div class="song" id="songText"></div>
+    <button id="nextBtn" onclick="startScanner()">📷 Pokračovat (Skenovat další)</button>
   </div>
+</div>
+
+<div class="card-box" id="scannerBox">
+  <div class="badge">Čtečka karet</div>
+  <h1>Namiř kameru na další QR kód</h1>
+  <div id="reader"></div>
+  <button id="closeScannerBtn" onclick="stopScanner()">✖ Zpět na kartu</button>
 </div>
 
 <div id="player-wrapper">
@@ -117,14 +147,12 @@
 </div>
 
 <script>
-  // DATABÁZE PÍSNIČEK
   const songs = {
     "1": { ytId: "W-GfjYleff4", start: 0, year: "1951", movie: "Císařův pekař – Pekařův císař", song: "Ten dělá to a ten zas tohle (Jan Werich)" },
     "2": { ytId: "fMWSRl_m08A", start: 0, year: "1952", movie: "Pyšná princezna", song: "Rozvíjej se, poupátko (Vladimír Ráž)" },
     "3": { ytId: "ejuBIGSHVE0", start: 0, year: "1954", movie: "Byl jednou jeden král", song: "Rybářova píseň (Vladimír Ráž)" }
   };
 
-  // Získání čísla karty z adresy (?id=1, ?id=2, ...)
   const urlParams = new URLSearchParams(window.location.search);
   const currentId = urlParams.get('id') || "1";
   const data = songs[currentId] || songs["1"];
@@ -134,7 +162,6 @@
   document.getElementById("yearText").innerText = data.year;
   document.getElementById("songText").innerText = data.song;
 
-  // Načtení YouTube API na pozadí
   var tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
   var firstScriptTag = document.getElementsByTagName('script')[0];
@@ -173,6 +200,40 @@
   function showAnswer() {
     document.getElementById("answerBox").style.display = "block";
     document.getElementById("revealBtn").style.display = "none";
+  }
+
+  let html5QrCode;
+
+  function startScanner() {
+    if (player && typeof player.pauseVideo === 'function') {
+      player.pauseVideo();
+      isPlaying = false;
+    }
+    document.getElementById("gameBox").style.display = "none";
+    document.getElementById("scannerBox").style.display = "block";
+
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      (decodedText) => {
+        html5QrCode.stop().then(() => {
+          window.location.href = decodedText;
+        });
+      },
+      (errorMessage) => {}
+    ).catch((err) => {
+      alert("Nepodařilo se spustit kameru. Zkontrolujte prosím oprávnění prohlížeče.");
+      stopScanner();
+    });
+  }
+
+  function stopScanner() {
+    if (html5QrCode) {
+      html5QrCode.stop().catch(() => {});
+    }
+    document.getElementById("scannerBox").style.display = "none";
+    document.getElementById("gameBox").style.display = "block";
   }
 </script>
 
