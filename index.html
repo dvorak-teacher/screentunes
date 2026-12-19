@@ -24,71 +24,129 @@
             font-family: system-ui, -apple-system, sans-serif;
         }
 
-        body {
+        html, body {
             background-color: var(--bg);
             color: var(--text);
-            min-height: 100vh;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        body {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 0;
             position: relative;
         }
 
+        /* Na mobilu přes celou obrazovku */
         .container {
             background-color: var(--card);
-            border-radius: 20px;
-            padding: 32px 24px 16px;
+            border-radius: 0;
+            padding: 24px 18px 14px;
             width: 100%;
-            max-width: 440px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            height: 100dvh;
+            max-width: 100%;
+            box-shadow: none;
             text-align: center;
             z-index: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Na větších obrazovkách (tablet / PC) hezky vystředěné */
+        @media (min-width: 520px) {
+            body {
+                padding: 20px;
+            }
+            .container {
+                max-width: 480px;
+                height: auto;
+                min-height: 680px;
+                max-height: 92dvh;
+                border-radius: 24px;
+                padding: 32px 28px 18px;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+            height: 100%;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .screen-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
         }
 
         h1 {
-            font-size: 2.6rem;
+            font-size: clamp(2.6rem, 11vw, 3.4rem);
             font-weight: 800;
             letter-spacing: -1px;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             background: linear-gradient(135deg, #60a5fa, #a78bfa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .game-tagline {
-            font-size: 0.78rem;
+            font-size: 0.9rem;
             color: #93c5fd;
             font-weight: 600;
-            margin-bottom: 24px;
-            letter-spacing: 2px;
+            margin-bottom: 28px;
+            letter-spacing: 2.5px;
             text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
         }
 
         p.subtitle {
             color: var(--muted);
-            margin-bottom: 20px;
-            font-size: 1.05rem;
+            margin-bottom: 24px;
+            font-size: 1.1rem;
         }
 
         .btn-group {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
+            width: 100%;
         }
 
         button {
             background-color: var(--primary);
             color: white;
             border: none;
-            border-radius: 12px;
-            padding: 16px 20px;
-            font-size: 1.1rem;
-            font-weight: 600;
+            border-radius: 16px;
+            padding: 20px 22px;
+            min-height: 68px;
+            font-size: 1.25rem;
+            font-weight: 700;
             cursor: pointer;
             transition: transform 0.1s, background-color 0.2s;
             width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         button:active { transform: scale(0.98); }
@@ -97,42 +155,43 @@
         button.accent { background-color: var(--accent); color: #0f172a; }
         button.success { background-color: var(--success); color: #0f172a; }
 
-        .screen { display: none; }
-        .screen.active { display: block; }
-
         #reader {
             width: 100%;
-            min-height: 260px;
-            border-radius: 12px;
+            flex: 1;
+            min-height: 300px;
+            max-height: 55dvh;
+            border-radius: 16px;
             overflow: hidden;
-            margin: 16px 0;
+            margin: 12px 0;
             background: #000;
         }
 
         .mode-badge {
             display: inline-block;
+            align-self: center;
             background: rgba(59, 130, 246, 0.25);
             border: 1px solid rgba(147, 197, 253, 0.4);
             color: #bfdbfe;
-            padding: 10px 18px;
+            padding: 10px 20px;
             border-radius: 99px;
             font-size: 1.15rem;
             font-weight: 700;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             letter-spacing: 0.3px;
         }
 
         .player-visual {
-            width: 120px;
-            height: 120px;
+            width: 136px;
+            height: 136px;
             border-radius: 50%;
             background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-            margin: 20px auto;
+            margin: 16px auto;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3rem;
+            font-size: 3.5rem;
             box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+            flex-shrink: 0;
         }
 
         .player-visual.playing {
@@ -148,9 +207,9 @@
         .answer-box {
             background: rgba(16, 185, 129, 0.15);
             border: 2px solid var(--success);
-            border-radius: 12px;
-            padding: 16px;
-            margin: 16px 0;
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin: 14px 0 18px;
             display: none;
             text-align: center;
         }
@@ -159,7 +218,7 @@
 
         /* Dynamické zvýraznění podle zvoleného módu */
         .answer-box .ans-item {
-            font-size: 1rem;
+            font-size: 1.05rem;
             font-weight: 400;
             color: var(--muted);
             margin-bottom: 4px;
@@ -167,7 +226,7 @@
         }
 
         .answer-box .ans-item.highlight {
-            font-size: 2rem;
+            font-size: 2.1rem;
             font-weight: 800;
             color: #6ee7b7;
             line-height: 1.2;
@@ -175,7 +234,7 @@
         }
 
         .answer-box #ans-year.highlight {
-            font-size: 2.6rem;
+            font-size: 2.8rem;
         }
 
         /* Spodní lišta: nenápadné odkazy vlevo + monogram vpravo */
@@ -183,14 +242,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 18px;
+            margin-top: 16px;
             padding-top: 12px;
             border-top: 1px solid rgba(148, 163, 184, 0.15);
+            flex-shrink: 0;
         }
 
         .footer-links {
             display: flex;
-            gap: 14px;
+            gap: 16px;
             align-items: center;
         }
 
@@ -198,14 +258,15 @@
             background: none;
             border: none;
             color: var(--muted);
-            font-size: 0.85rem;
+            font-size: 0.95rem;
             font-weight: 500;
-            padding: 4px 2px;
+            padding: 8px 4px;
+            min-height: auto;
             width: auto;
             cursor: pointer;
             text-decoration: underline;
             text-underline-offset: 3px;
-            opacity: 0.8;
+            opacity: 0.85;
             transition: opacity 0.2s, color 0.2s;
         }
 
@@ -218,8 +279,8 @@
         /* Monogram L v D — dole vpravo uvnitř okna */
         .brand-mark-inline {
             position: relative;
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             opacity: 0.65;
             user-select: none;
             flex-shrink: 0;
@@ -233,7 +294,7 @@
             justify-content: center;
             font-family: Arial, sans-serif;
             font-style: italic;
-            font-size: 28px;
+            font-size: 30px;
             color: var(--muted);
             line-height: 1;
         }
@@ -245,7 +306,7 @@
             transform: translate(-50%, -50%);
             font-family: Arial, sans-serif;
             font-style: italic;
-            font-size: 12px;
+            font-size: 13px;
             color: var(--muted);
             line-height: 1;
         }
@@ -269,13 +330,15 @@
 <div class="container">
     <!-- 1. ÚVODNÍ OBRAZOVKA -->
     <div id="screen-start" class="screen active">
-        <h1>ScreenTunes</h1>
-        <div class="game-tagline">Melodie z obrazovky</div>
-        <p class="subtitle">Jaký údaj se bude po celou hru hádat?</p>
-        <div class="btn-group">
-            <button onclick="selectMode('Rok vydání')">📅 Rok vydání</button>
-            <button onclick="selectMode('Název pohádky / filmu')">🎬 Název pohádky / filmu</button>
-            <button onclick="selectMode('Interpret originální verze')">🎤 Interpret originální verze</button>
+        <div class="screen-main">
+            <h1>ScreenTunes</h1>
+            <div class="game-tagline">Melodie z obrazovky</div>
+            <p class="subtitle">Jaký údaj se bude po celou hru hádat?</p>
+            <div class="btn-group">
+                <button onclick="selectMode('Rok vydání')">📅 Rok vydání</button>
+                <button onclick="selectMode('Název pohádky / filmu')">🎬 Název pohádky / filmu</button>
+                <button onclick="selectMode('Interpret originální verze')">🎤 Interpret originální verze</button>
+            </div>
         </div>
         <div class="card-footer">
             <div class="footer-links">
@@ -290,10 +353,12 @@
 
     <!-- 2. SKENER QR KÓDŮ -->
     <div id="screen-scanner" class="screen">
-        <div class="mode-badge" id="current-mode-label">Mód</div>
-        <h2>Naskenuj kartu</h2>
-        <p class="subtitle" style="margin-bottom: 10px;">Namiř kameru na QR kód s písničkou</p>
-        <div id="reader"></div>
+        <div class="screen-main">
+            <div class="mode-badge" id="current-mode-label">Mód</div>
+            <h2>Naskenuj kartu</h2>
+            <p class="subtitle" style="margin-bottom: 10px;">Namiř kameru na QR kód s písničkou</p>
+            <div id="reader"></div>
+        </div>
         <div class="card-footer">
             <div class="footer-links">
                 <button class="link-subtle" onclick="goHome()">← Změnit mód</button>
@@ -308,22 +373,24 @@
 
     <!-- 3. PŘEHRÁVAČ A HÁDÁNÍ -->
     <div id="screen-player" class="screen">
-        <div class="mode-badge" id="player-mode-label">Hádáme: ...</div>
+        <div class="screen-main">
+            <div class="mode-badge" id="player-mode-label">Hádáme: ...</div>
 
-        <div id="music-icon" class="player-visual">📅</div>
-        <p id="player-status" class="subtitle" style="margin-bottom: 10px;">Připraveno k přehrání</p>
+            <div id="music-icon" class="player-visual">📅</div>
+            <p id="player-status" class="subtitle" style="margin-bottom: 10px;">Připraveno k přehrání</p>
 
-        <div id="answer-box" class="answer-box">
-            <div id="ans-year" class="ans-item"></div>
-            <div id="ans-title" class="ans-item"></div>
-            <div id="ans-song" class="ans-item" style="font-style: italic;"></div>
-            <div id="ans-artist" class="ans-item"></div>
-        </div>
+            <div id="answer-box" class="answer-box">
+                <div id="ans-year" class="ans-item"></div>
+                <div id="ans-title" class="ans-item"></div>
+                <div id="ans-song" class="ans-item" style="font-style: italic;"></div>
+                <div id="ans-artist" class="ans-item"></div>
+            </div>
 
-        <div class="btn-group">
-            <button id="btn-play-pause" onclick="togglePlay()">▶️ Spustit písničku</button>
-            <button id="btn-reveal" class="accent" onclick="revealAnswer()">👁️ Odhalit odpověď</button>
-            <button class="success" onclick="scanNext()">📷 Pokračovat (další karta)</button>
+            <div class="btn-group">
+                <button id="btn-play-pause" onclick="togglePlay()">▶️ Spustit písničku</button>
+                <button id="btn-reveal" class="accent" onclick="revealAnswer()">👁️ Odhalit odpověď</button>
+                <button class="success" onclick="scanNext()">📷 Pokračovat (další karta)</button>
+            </div>
         </div>
 
         <div class="card-footer">
@@ -457,7 +524,7 @@
             isScanning = true;
             html5QrCode.start(
                 { facingMode: "environment" },
-                { fps: 10, qrbox: { width: 220, height: 220 } },
+                { fps: 10, qrbox: { width: 240, height: 240 } },
                 (decodedText) => {
                     if (!isScanning) return;
                     isScanning = false;
@@ -487,7 +554,7 @@
         await songsPromise;
 
         document.getElementById('answer-box').classList.remove('visible');
-        document.getElementById('btn-reveal').style.display = 'block';
+        document.getElementById('btn-reveal').style.display = 'flex';
         document.getElementById('player-mode-label').textContent = 'Hádáme: ' + currentMode;
         document.getElementById('music-icon').textContent = getModeIcon(currentMode);
 
