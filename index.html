@@ -34,31 +34,42 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
+            position: relative;
         }
 
         .container {
             background-color: var(--card);
             border-radius: 20px;
-            padding: 30px 24px;
+            padding: 32px 24px;
             width: 100%;
             max-width: 440px;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
             text-align: center;
+            z-index: 1;
         }
 
         h1 {
-            font-size: 2.5rem;
+            font-size: 2.6rem;
             font-weight: 800;
             letter-spacing: -1px;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
             background: linear-gradient(135deg, #60a5fa, #a78bfa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
+        .game-tagline {
+            font-size: 0.78rem;
+            color: #93c5fd;
+            font-weight: 600;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
         p.subtitle {
             color: var(--muted);
-            margin-bottom: 28px;
+            margin-bottom: 20px;
             font-size: 1.05rem;
         }
 
@@ -192,6 +203,46 @@
             opacity: 0;
             pointer-events: none;
         }
+
+        /* Monogram L v D vpravo dole */
+        .brand-mark {
+            position: fixed;
+            bottom: 18px;
+            right: 22px;
+            width: 56px;
+            height: 56px;
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.85;
+            z-index: 10;
+        }
+
+        .brand-mark .letter-d {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: italic;
+            font-weight: bold;
+            font-size: 48px;
+            color: #60a5fa;
+            line-height: 1;
+        }
+
+        .brand-mark .letter-l {
+            position: absolute;
+            top: 52%;
+            left: 48%;
+            transform: translate(-50%, -50%);
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: italic;
+            font-weight: bold;
+            font-size: 22px;
+            color: #f8fafc;
+            line-height: 1;
+        }
     </style>
 </head>
 <body>
@@ -200,10 +251,11 @@
     <!-- 1. ÚVODNÍ OBRAZOVKA -->
     <div id="screen-start" class="screen active">
         <h1>ScreenTunes</h1>
-        <p class="subtitle">Jaký údaj se bude v této hře hádat?</p>
+        <div class="game-tagline">Melodie z obrazovky</div>
+        <p class="subtitle">Jaký údaj se bude po celou hru hádat?</p>
         <div class="btn-group">
             <button onclick="selectMode('Rok vydání')">📅 Rok vydání</button>
-            <button onclick="selectMode('Název pohádky')">🎬 Název pohádky</button>
+            <button onclick="selectMode('Název pohádky / filmu')">🎬 Název pohádky / filmu</button>
             <button onclick="selectMode('Interpret originální verze')">🎤 Interpret originální verze</button>
         </div>
     </div>
@@ -238,6 +290,12 @@
     </div>
 </div>
 
+<!-- Monogram: písmeno L v písmenu D (obojí kurzívou) -->
+<div class="brand-mark" aria-label="LD">
+    <span class="letter-d">D</span>
+    <span class="letter-l">L</span>
+</div>
+
 <!-- Skrytý kontejner pro YouTube přehrávač -->
 <div id="yt-player-container">
     <div id="yt-player"></div>
@@ -260,7 +318,7 @@
         document.getElementById(id).classList.add('active');
     }
 
-    // 1. Výběr módu
+    // 1. Výběr módu (zůstává po celou hru stejný)
     function selectMode(mode) {
         currentMode = mode;
         document.getElementById('current-mode-label').textContent = 'Hádáme: ' + mode;
@@ -285,13 +343,10 @@
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 250, height: 250 } },
             (decodedText) => {
-                // Úspěšně naskenováno
                 stopScanner();
                 handleScannedData(decodedText);
             },
-            (errorMessage) => {
-                // Ignorujeme průběžné chyby při hledání kódu
-            }
+            (errorMessage) => {}
         ).catch(err => {
             alert("Nepodařilo se spustit kameru. Zkontrolujte prosím oprávnění pro kameru v prohlížeči.");
         });
@@ -305,7 +360,6 @@
 
     // 3. Zpracování naskenovaného QR kódu
     function handleScannedData(text) {
-        // Reset UI přehrávače
         document.getElementById('answer-box').classList.remove('visible');
         document.getElementById('btn-reveal').style.display = 'block';
         document.getElementById('answer-label').textContent = currentMode;
@@ -313,7 +367,6 @@
 
         let url = text.trim();
 
-        // Pokud QR kód obsahuje vlastní parametr ?answer=..., vytáhneme ho
         try {
             const parsedUrl = new URL(url);
             if (parsedUrl.searchParams.has('answer')) {
@@ -323,7 +376,6 @@
 
         showScreen('screen-player');
 
-        // Rozpoznání typu odkazu (YouTube vs. přímé MP3)
         const ytId = extractYouTubeId(url);
         if (ytId) {
             currentAudio = null;
@@ -339,20 +391,17 @@
                 setPlayingState(false);
             });
         } else {
-            // Obecný odkaz (např. Spotify) - otevře se v novém okně, nebo nabídne spuštění
             document.getElementById('player-status').textContent = 'Odkaz načten (mimo YouTube/MP3)';
             window.open(url, '_blank');
         }
     }
 
-    // Extrakce ID z YouTube odkazu
     function extractYouTubeId(url) {
         const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
         const match = url.match(regExp);
         return (match && match[2].length === 11) ? match[2] : null;
     }
 
-    // Načtení a spuštění YouTube videa na pozadí
     function loadYouTubeVideo(videoId) {
         if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
             ytPlayer.loadVideoById(videoId);
@@ -395,7 +444,6 @@
         setPlayingState(false);
     }
 
-    // Ovládání Play / Pause
     function togglePlay() {
         if (currentAudio) {
             if (isPlaying) {
@@ -431,14 +479,12 @@
         }
     }
 
-    // Odhalení odpovědi
     function revealAnswer() {
         document.getElementById('answer-text').textContent = currentAnswerText;
         document.getElementById('answer-box').classList.add('visible');
         document.getElementById('btn-reveal').style.display = 'none';
     }
 
-    // Další karta
     function scanNext() {
         stopPlayback();
         showScreen('screen-scanner');
