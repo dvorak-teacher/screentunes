@@ -1,23 +1,247 @@
 {
   "1": {
-    "title": "Tři oříšky pro Popelku",
-    "song": "Kdepak ty ptáčku hnízdo máš?",
-    "year": "1973",
-    "artist": "Karel Gott",
-    "youtube": "[https://youtu.be/nDwpveut2HY?si=kGttTE_68CwGuivo](https://youtu.be/nDwpveut2HY?si=kGttTE_68CwGuivo)"
-  },
-  "2": {
-    "title": "Tři bratři",
-    "song": "Žili byli",
-    "year": "2014",
-    "artist": "Vojtěch Dyk, Tomáš Klus, Zdeněk Piškula",
-    "youtube": "[https://youtu.be/1J6akIUgoXA?si=pW5eUVZ-2fSPILBo](https://youtu.be/1J6akIUgoXA?si=pW5eUVZ-2fSPILBo)"
-  },
-  "3": {
     "title": "Ať žijí duchové!",
     "song": "Hajný je lesa pán",
     "year": "1977",
-    "artist": "Josef Bek a dětský sbor",
-    "youtube": "[https://youtu.be/_9tphT18Qdo?si=9KELavkVsOBEp14c](https://youtu.be/_9tphT18Qdo?si=9KELavkVsOBEp14c)"
+    "artist": "Dětský sbor / původní obsazení",
+    "youtube": "https://youtu.be/_9tphT18Qdo?si=vGqjJqb06iEP7rPy"
+  },
+  "2": {
+    "title": "Tři oříšky pro Popelku",
+    "song": "Kdepak ty ptáčku hnízdo máš?",
+    "year": "1984",
+    "artist": "Karel Gott",
+    "youtube": "https://youtu.be/_a6toKiQ7C8?si=hvYK7n6rIW3kJHun"
+  },
+  "3": {
+    "title": "Tři bratři",
+    "song": "Žili byli",
+    "year": "2001",
+    "artist": "Vojtěch Dyk, Tomáš Klus, Zdeněk Piškula",
+    "youtube": "https://youtu.be/1J6akIUgoXA?si=4whsRkh1KYfqcQ72"
+  },
+  "4": {
+    "title": "Tajemství staré bambitky 2",
+    "song": "Když se smůla lepí na paty",
+    "year": "2018",
+    "artist": "Veronika Khek Kubařová",
+    "youtube": "https://youtu.be/3a6UXcLySZs?si=pndvP8mzNEyT066c"
+  },
+  "5": {
+    "title": "Lotrando a Zubejda",
+    "song": "Lotr intelektuál",
+    "year": "1993",
+    "artist": "Jiří Pecha, Jiří Lábus, Jaroslava Kretschmerová",
+    "youtube": "https://youtu.be/3lIj95Q_Duc?si=3k-aUm1dF6vpwlKB"
+  },
+  "6": {
+    "title": "Princ a Večernice",
+    "song": "Ústřední melodie",
+    "year": "1959",
+    "artist": "Svatopluk Havelka (hudba)",
+    "youtube": "https://youtu.be/3Y_lHs0KShI?si=yypyicqgFYtQwatE"
+  },
+  "7": {
+    "title": "Princezna ze mlejna",
+    "song": "Vím jedno návrší",
+    "year": "1952",
+    "artist": "Radek Valenta & Andrea Černá",
+    "youtube": "https://youtu.be/5lChqh-55T4?si=vqakstJt5n71yk7F"
+  },
+  "8": {
+    "title": "Tři bratři",
+    "song": "Když si tě dívko",
+    "year": "2022",
+    "artist": "Tomáš Klus",
+    "youtube": "https://youtu.be/8ASjfe2_EMo?si=46fY41Bpa3VoAEtT"
+  },
+  "9": {
+    "title": "Čertí brko",
+    "song": "Mám takovej pocit",
+    "year": "2008",
+    "artist": "Jan Cina, Judit Bárdos",
+    "youtube": "https://youtu.be/abCA4bRwbjw?si=hbfHNZMxXO_emT9f"
+  },
+  "10": {
+    "title": "Ať žijí duchové!",
+    "song": "Pramen zdraví z Posázaví",
+    "year": "1977",
+    "artist": "Sbor dětí / Lubomír Lipský",
+    "youtube": "https://youtu.be/b9mgWWB7Gl4?si=AGVWHZjvykeaxbLl"
+  },
+  "11": {
+    "title": "Šíleně smutná princezna",
+    "song": "Znám jednu starou zahradu",
+    "year": "1968",
+    "artist": "Václav Neckář, Helena Vondráčková",
+    "youtube": "https://youtu.be/Bsv9SSqB6i4?si=NW26hREQFyxVs8QX"
+  },
+  "12": {
+    "title": "Lotrando a Zubejda",
+    "song": "Nám se stalo něco překrásného",
+    "year": "1997",
+    "artist": "Barbora Seidlová & Jiří Strach",
+    "youtube": "https://youtu.be/bX9HLHwiNGs?si=b7dzhCuTY-s01CUF"
+  },
+  "13": {
+    "title": "Tři veteráni",
+    "song": "Není nutno",
+    "year": "1956",
+    "artist": "Rudolf Hrušínský, Petr Čepek, Josef Somr a spol.",
+    "youtube": "https://youtu.be/cQ6ZS284dQY?si=yvaI8_W04meOU_06"
+  },
+  "14": {
+    "title": "Ať žijí duchové!",
+    "song": "Skřítkové zedníci",
+    "year": "1954",
+    "artist": "Dětský sbor / Zdeněk Svěrák",
+    "youtube": "https://youtu.be/DYSLyoJZ990?si=bB9cFE8iC53p-7RP"
+  },
+  "15": {
+    "title": "Ať žijí duchové!",
+    "song": "Zavolejte stráže",
+    "year": "1977",
+    "artist": "Jiří Sovák & sbor",
+    "youtube": "https://youtu.be/EjouwXRVuyA?si=YE0tfApTrXuoi1pt"
+  },
+  "16": {
+    "title": "Obušku, z pytle ven!",
+    "song": "Já s písničkou jdu jako ptáček",
+    "year": "2014",
+    "artist": "Ladislav Pešek",
+    "youtube": "https://youtu.be/F3seX53-pNc?si=FoVghrm-7PXIUPxQ"
+  },
+  "17": {
+    "title": "Pyšná princezna",
+    "song": "Rozvíjej se, poupátko",
+    "year": "1984",
+    "artist": "Vladimír Ráž / Alena Vránová",
+    "youtube": "https://youtu.be/fMWSRl_m08A?si=vCEtecvNNVAX5MdS"
+  },
+  "18": {
+    "title": "Lotrando a Zubejda",
+    "song": "Pod dubem, za dubem",
+    "year": "1997",
+    "artist": "Otmar Brancuzský, Jan Hrabata a spol.",
+    "youtube": "https://youtu.be/G0LE9238mZs?si=X9YLPdqxwBXgcwaR"
+  },
+  "19": {
+    "title": "Nesmrtelná teta",
+    "song": "A pohádky je konec",
+    "year": "1978",
+    "artist": "Lucie Bílá, Kamil Střihavka",
+    "youtube": "https://youtu.be/hTHqnvf5seY?si=peNIDWt0tckESoqO"
+  },
+  "20": {
+    "title": "Z pekla štěstí",
+    "song": "Z pekla štěstí",
+    "year": "1999",
+    "artist": "Iveta Bartošová, Daniel Hůlka",
+    "youtube": "https://youtu.be/ITHZCq-waJ4?si=bx_P6-tvSjtbNm6r"
+  },
+  "21": {
+    "title": "Kouzelník Žito",
+    "song": "Dva světy snů",
+    "year": "2012",
+    "artist": "Daniel Barták, Simona Tlustá",
+    "youtube": "https://youtu.be/laAt3VJeITU?si=YVngbUFbWjAr8Fbx"
+  },
+  "22": {
+    "title": "Princezna se zlatou hvězdou",
+    "song": "Prstýnek / ústřední melodie",
+    "year": "1994",
+    "artist": "Josef Zíma & Marie Kyselková",
+    "youtube": "https://youtu.be/LWAsPykPAtc?si=cTIKqQX5SmJPrPdC"
+  },
+  "23": {
+    "title": "Byl jednou jeden král",
+    "song": "Jménem pana Krále",
+    "year": "1951",
+    "artist": "Vlasta Burian",
+    "youtube": "https://youtu.be/oukXnxv5Vw4?si=CpV8o2pgjZWw1fcR"
+  },
+  "24": {
+    "title": "Šíleně smutná princezna",
+    "song": "Miluju a maluju",
+    "year": "1973",
+    "artist": "Václav Neckář",
+    "youtube": "https://youtu.be/qA4B1gnoiTo?si=BDXRWsvKIOLe-OuS"
+  },
+  "25": {
+    "title": "Šíleně smutná princezna",
+    "song": "Kujme pikle",
+    "year": "1968",
+    "artist": "Josef Kemr, Darek Vostřel",
+    "youtube": "https://youtu.be/qAQHCswIA1c?si=AnZnCrVr6XmpCG0N"
+  },
+  "26": {
+    "title": "Zlatovláska",
+    "song": "Loďka",
+    "year": "2014",
+    "artist": "Petr Štěpánek",
+    "youtube": "https://youtu.be/R9UqAn4m3-A?si=HXGLs2P9oBOnCOZV"
+  },
+  "27": {
+    "title": "Peklo s princeznou",
+    "song": "Co dělá princezna",
+    "year": "1999",
+    "artist": "Dasha",
+    "youtube": "https://youtu.be/RGRjNwR1Vr8?si=C_TA_SZcoSReOpZL"
+  },
+  "28": {
+    "title": "Kouzla králů",
+    "song": "Buchet je spousta",
+    "year": "2008",
+    "artist": "Martin Kraus, Petra Tenorová",
+    "youtube": "https://youtu.be/Syb_E_30A_Q?si=6C9kJnQaGAXgrQVS"
+  },
+  "29": {
+    "title": "Tajemství staré bambitky",
+    "song": "Daně",
+    "year": "2018",
+    "artist": "Jiří Lábus, Miroslav Vladyka",
+    "youtube": "https://youtu.be/TpdyqR34yaI?si=TOUVXWsvk7fCDqT7"
+  },
+  "30": {
+    "title": "Tajemství staré bambitky",
+    "song": "Být nebýt",
+    "year": "2011",
+    "artist": "Tomáš Klus, Valentýna Bečková",
+    "youtube": "https://youtu.be/uzCVq7dep1o?si=sXgyeRFwSqyRHziY"
+  },
+  "31": {
+    "title": "Z pekla štěstí 2",
+    "song": "Máš-li s kým",
+    "year": "1973",
+    "artist": "Karel Gott",
+    "youtube": "https://youtu.be/VeJCAhy71gQ?si=AuiC2jN-hw3ZeuUX"
+  },
+  "32": {
+    "title": "Císařův pekař – Pekařův císař",
+    "song": "Ten dělá to a ten zas tohle",
+    "year": "1977",
+    "artist": "Jan Werich",
+    "youtube": "https://youtu.be/W-GfjYleff4?si=btfB5omVOA87BJmf"
+  },
+  "33": {
+    "title": "Jak se budí princezny",
+    "song": "Na sedmém lánu",
+    "year": "1997",
+    "artist": "Helena Vondráčková",
+    "youtube": "https://youtu.be/XhbCEdKLWxs?si=b9rxv4uubZ0Pz42z"
+  },
+  "34": {
+    "title": "Dvanáct měsíčků",
+    "song": "Hádej",
+    "year": "2011",
+    "artist": "Ondřej Ruml",
+    "youtube": "https://youtu.be/XoNIUPuD7hU?si=uuj3m--phYqwpX0V"
+  },
+  "35": {
+    "title": "S čerty nejsou žerty",
+    "song": "Větře, větříčku",
+    "year": "1968",
+    "artist": "Ivana Andrlová",
+    "youtube": "https://youtu.be/zOg2_wIQEJ8?si=hkM3cjduqq2fJayp"
   }
 }
