@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ScreenTunes</title>
-    <!-- Knihovna pro skenování QR kódů -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
         :root {
@@ -92,38 +91,15 @@
             width: 100%;
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
+        button:active { transform: scale(0.98); }
+        button:hover { background-color: var(--primary-hover); }
+        button.secondary { background-color: #334155; color: var(--text); }
+        button.accent { background-color: var(--accent); color: #0f172a; }
+        button.success { background-color: var(--success); color: #0f172a; }
 
-        button:hover {
-            background-color: var(--primary-hover);
-        }
+        .screen { display: none; }
+        .screen.active { display: block; }
 
-        button.secondary {
-            background-color: #334155;
-            color: var(--text);
-        }
-
-        button.accent {
-            background-color: var(--accent);
-            color: #0f172a;
-        }
-
-        button.success {
-            background-color: var(--success);
-            color: #0f172a;
-        }
-
-        .screen {
-            display: none;
-        }
-
-        .screen.active {
-            display: block;
-        }
-
-        /* Skener */
         #reader {
             width: 100%;
             border-radius: 12px;
@@ -134,16 +110,17 @@
 
         .mode-badge {
             display: inline-block;
-            background: rgba(59, 130, 246, 0.2);
-            color: #93c5fd;
-            padding: 6px 14px;
+            background: rgba(59, 130, 246, 0.25);
+            border: 1px solid rgba(147, 197, 253, 0.4);
+            color: #bfdbfe;
+            padding: 10px 18px;
             border-radius: 99px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 16px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            letter-spacing: 0.3px;
         }
 
-        /* Přehrávač */
         .player-visual {
             width: 120px;
             height: 120px;
@@ -176,9 +153,7 @@
             display: none;
         }
 
-        .answer-box.visible {
-            display: block;
-        }
+        .answer-box.visible { display: block; }
 
         .answer-box span {
             display: block;
@@ -194,7 +169,6 @@
             color: #fff;
         }
 
-        /* Skrytý YouTube iframe */
         #yt-player-container {
             position: absolute;
             width: 1px;
@@ -204,7 +178,6 @@
             pointer-events: none;
         }
 
-        /* Monogram L v D vpravo dole */
         .brand-mark {
             position: fixed;
             bottom: 18px;
@@ -266,7 +239,6 @@
         <h2>Naskenuj kartu</h2>
         <p class="subtitle" style="margin-bottom: 10px;">Namiř kameru na QR kód s písničkou</p>
         <div id="reader"></div>
-        <button class="secondary" onclick="goHome()">← Změnit herní mód</button>
     </div>
 
     <!-- 3. PŘEHRÁVAČ A HÁDÁNÍ -->
@@ -274,7 +246,7 @@
         <div class="mode-badge" id="player-mode-label">Hádáme: ...</div>
         
         <div id="music-icon" class="player-visual">🎵</div>
-        <p id="player-status" class="subtitle" style="margin-bottom: 16px;">Připraveno k přehrání</p>
+        <p id="player-status" class="subtitle" style="margin-bottom: 10px;">Připraveno k přehrání</p>
 
         <div id="answer-box" class="answer-box">
             <span id="answer-label">Správná odpověď</span>
@@ -290,35 +262,49 @@
     </div>
 </div>
 
-<!-- Monogram: písmeno L v písmenu D (Arial, kurzíva) -->
+<!-- Monogram: L v D -->
 <div class="brand-mark" aria-label="LD">
     <span class="letter-d">D</span>
     <span class="letter-l">L</span>
 </div>
 
-<!-- Skrytý kontejner pro YouTube přehrávač -->
+<!-- Skrytý YouTube přehrávač -->
 <div id="yt-player-container">
     <div id="yt-player"></div>
 </div>
 
-<!-- YouTube IFrame API -->
 <script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
-    let currentMode = '';
+    let currentMode = 'Rok vydání';
+    let songsDB = {};
     let html5QrCode = null;
     let ytPlayer = null;
     let isPlaying = false;
-    let currentAudio = null; // Pro přímé MP3 odkazy
+    let isScanning = false;
+    let currentAudio = null;
     let currentAnswerText = 'Odpověď je na druhé straně karty';
 
-    // Přepínání obrazovek
+    // Načtení databáze písniček z externího souboru songs.json
+    fetch('songs.json')
+        .then(res => res.json())
+        .then(data => {
+            songsDB = data;
+            // Pokud někdo naskenoval QR kód přímo fotoaparátem mobilu (?id=1)
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('id')) {
+                handleScannedData(window.location.href);
+            }
+        })
+        .catch(() => {
+            console.warn('Soubor songs.json se nepodařilo načíst.');
+        });
+
     function showScreen(id) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
     }
 
-    // 1. Výběr módu (zůstává po celou hru stejný)
     function selectMode(mode) {
         currentMode = mode;
         document.getElementById('current-mode-label').textContent = 'Hádáme: ' + mode;
@@ -327,82 +313,118 @@
         startScanner();
     }
 
-    // Návrat domů
     function goHome() {
         stopPlayback();
         stopScanner();
         showScreen('screen-start');
     }
 
-    // 2. Spuštění QR skeneru
     function startScanner() {
+        if (isScanning) return;
         if (!html5QrCode) {
             html5QrCode = new Html5Qrcode("reader");
         }
+        isScanning = true;
         html5QrCode.start(
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 250, height: 250 } },
             (decodedText) => {
+                if (!isScanning) return;
+                isScanning = false;
                 stopScanner();
                 handleScannedData(decodedText);
             },
-            (errorMessage) => {}
-        ).catch(err => {
-            alert("Nepodařilo se spustit kameru. Zkontrolujte prosím oprávnění pro kameru v prohlížeči.");
+            () => {}
+        ).catch(() => {
+            isScanning = false;
+            alert("Nepodařilo se spustit kameru. Zkontrolujte oprávnění v prohlížeči.");
         });
     }
 
     function stopScanner() {
-        if (html5QrCode && html5QrCode.isScanning) {
-            html5QrCode.stop().catch(() => {});
+        isScanning = false;
+        if (html5QrCode) {
+            try {
+                if (html5QrCode.isScanning) {
+                    html5QrCode.stop().catch(() => {});
+                }
+            } catch (e) {}
         }
     }
 
-    // 3. Zpracování naskenovaného QR kódu
     function handleScannedData(text) {
         document.getElementById('answer-box').classList.remove('visible');
         document.getElementById('btn-reveal').style.display = 'block';
         document.getElementById('answer-label').textContent = currentMode;
+        document.getElementById('player-mode-label').textContent = 'Hádáme: ' + currentMode;
         currentAnswerText = 'Odpověď je na druhé straně karty';
 
-        let url = text.trim();
+        let rawUrl = text.trim();
+        let targetAudioUrl = rawUrl;
 
+        // Zkontroluje, zda QR kód obsahuje ?id=X z naší databáze songs.json
         try {
-            const parsedUrl = new URL(url);
-            if (parsedUrl.searchParams.has('answer')) {
+            const parsedUrl = new URL(rawUrl);
+            if (parsedUrl.searchParams.has('id')) {
+                const songId = parsedUrl.searchParams.get('id');
+                const songData = songsDB[songId];
+                if (songData) {
+                    targetAudioUrl = songData.youtube || songData.mp3 || '';
+                    if (currentMode.includes('Rok')) {
+                        currentAnswerText = songData.year;
+                    } else if (currentMode.includes('Název')) {
+                        currentAnswerText = `${songData.title} („${songData.song}“)`;
+                    } else if (currentMode.includes('Interpret')) {
+                        currentAnswerText = songData.artist;
+                    } else {
+                        currentAnswerText = `${songData.year} – ${songData.title}`;
+                    }
+                } else {
+                    showScreen('screen-player');
+                    document.getElementById('player-status').textContent = `Karta č. ${songId} zatím není v souboru songs.json.`;
+                    setPlayingState(false);
+                    return;
+                }
+            } else if (parsedUrl.searchParams.has('answer')) {
                 currentAnswerText = parsedUrl.searchParams.get('answer');
             }
         } catch (e) {}
 
         showScreen('screen-player');
 
-        const ytId = extractYouTubeId(url);
+        const ytId = extractYouTubeId(targetAudioUrl);
         if (ytId) {
             currentAudio = null;
-            document.getElementById('player-status').textContent = 'Načítám skladbu...';
+            document.getElementById('player-status').textContent = 'Načítám skladbu z YouTube...';
             loadYouTubeVideo(ytId);
-        } else if (url.match(/\.(mp3|wav|ogg)(\?.*)?$/i)) {
+        } else if (targetAudioUrl.match(/\.(mp3|wav|ogg)(\?.*)?$/i)) {
             stopYouTube();
-            currentAudio = new Audio(url);
+            currentAudio = new Audio(targetAudioUrl);
             currentAudio.play().then(() => {
                 setPlayingState(true);
             }).catch(() => {
-                document.getElementById('player-status').textContent = 'Stiskni Spustit';
+                document.getElementById('player-status').textContent = 'Stiskni Spustit písničku';
                 setPlayingState(false);
             });
         } else {
-            document.getElementById('player-status').textContent = 'Odkaz načten (mimo YouTube/MP3)';
-            window.open(url, '_blank');
+            document.getElementById('player-status').textContent = 'Doplňte prosím odkaz na YouTube do souboru songs.json.';
+            setPlayingState(false);
         }
     }
 
     function extractYouTubeId(url) {
+        if (!url) return null;
         const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
         const match = url.match(regExp);
         return (match && match[2].length === 11) ? match[2] : null;
     }
 
     function loadYouTubeVideo(videoId) {
+        if (typeof YT === 'undefined' || !YT.Player) {
+            document.getElementById('player-status').textContent = 'Čekám na YouTube přehrávač...';
+            setTimeout(() => loadYouTubeVideo(videoId), 500);
+            return;
+        }
         if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
             ytPlayer.loadVideoById(videoId);
             setPlayingState(true);
