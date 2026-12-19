@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScreenTunes – Hádej písničku z pohádky</title>
+  <title>ScreenTunes – Hudební kvíz</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,6 +14,7 @@
       --accent-hover: #0ea5e9;
       --success: #22c55e;
       --warning: #f59e0b;
+      --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --radius: 18px;
@@ -39,7 +41,7 @@
     .container {
       width: 100%;
       max-width: 480px;
-      background: rgba(30, 41, 59, 0.92);
+      background: rgba(30, 41, 59, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius);
       padding: 28px 24px;
@@ -64,7 +66,8 @@
     .subtitle {
       color: var(--muted);
       font-size: 0.95rem;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+      line-height: 1.4;
     }
 
     .card-badge {
@@ -72,13 +75,27 @@
       background: var(--card-light);
       color: var(--accent);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       padding: 6px 14px;
       border-radius: 999px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    /* Hidden YouTube player container (blind test) */
+    /* Scanner */
+    #reader {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    #reader video {
+      border-radius: 14px;
+    }
+
+    /* Hidden YouTube player (blind test) */
     .player-wrapper {
       position: relative;
       width: 100%;
@@ -88,18 +105,53 @@
       pointer-events: none;
     }
 
+    /* Mode selector */
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     button {
       border: none;
       border-radius: 12px;
       padding: 14px 18px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease;
@@ -107,6 +159,11 @@
 
     button:active {
       transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-play {
@@ -118,7 +175,7 @@
       gap: 8px;
     }
 
-    .btn-play:hover {
+    .btn-play:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
@@ -127,7 +184,7 @@
       color: var(--text);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #475569;
     }
 
@@ -136,8 +193,18 @@
       color: #0f172a;
     }
 
-    .btn-reveal:hover {
+    .btn-reveal:hover:not(:disabled) {
       background: #d97706;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
     }
 
     .status-text {
@@ -149,10 +216,10 @@
 
     .reveal-box {
       display: none;
-      margin-top: 18px;
+      margin-top: 14px;
       padding: 18px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(34, 197, 94, 0.35);
       text-align: left;
     }
@@ -167,20 +234,30 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .reveal-item {
+      margin-bottom: 10px;
+    }
+
+    .reveal-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .reveal-item.highlighted {
+      background: rgba(34, 197, 94, 0.14);
+      border-left: 3px solid var(--success);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
     .reveal-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin-top: 10px;
-    }
-
-    .reveal-label:first-child {
-      margin-top: 0;
     }
 
     .reveal-value {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       color: var(--text);
       margin-top: 2px;
@@ -188,11 +265,36 @@
 
     .reveal-year {
       color: var(--success);
+      font-size: 1.28rem;
+    }
+
+    .manual-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .manual-input input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .manual-input button {
+      padding: 10px 16px;
+      font-size: 0.92rem;
     }
 
     .nav-links {
-      margin-top: 22px;
-      padding-top: 16px;
+      margin-top: 20px;
+      padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 0.9rem;
     }
@@ -207,35 +309,8 @@
       text-decoration: underline;
     }
 
-    /* Index list when no ?id= is provided */
-    .song-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .song-tile {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--card-light);
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 700;
-      padding: 12px 0;
-      border-radius: 10px;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-
-    .song-tile:hover {
-      background: var(--accent);
-      color: #0f172a;
-      transform: translateY(-2px);
-    }
-
     .footer {
-      margin-top: 18px;
+      margin-top: 16px;
       font-size: 0.78rem;
       color: var(--muted);
     }
@@ -252,7 +327,7 @@
     <div id="yt-player"></div>
   </div>
 
-  <div class="footer">Blind-test přehrávač pro hru ScreenTunes</div>
+  <div class="footer">ScreenTunes • Hudební kvíz</div>
 
   <script>
     const songs = [
@@ -293,69 +368,196 @@
       { id: 35, category: "Pohádka", year: 1984, title: "S čerty nejsou žerty", song: "Větře, větříčku", artist: "Ivana Andrlová", ytId: "zOg2_wIQEJ8" }
     ];
 
+    const MODES = {
+      year: { label: "Rok", prompt: "Uhádni rok premiéry filmu!" },
+      title: { label: "Film", prompt: "Uhádni název filmu / pohádky!" },
+      song: { label: "Písnička", prompt: "Uhádni název písničky!" }
+    };
+
     const params = new URLSearchParams(window.location.search);
     const cardId = parseInt(params.get("id"), 10);
+    let currentMode = localStorage.getItem("st_mode") || "year";
+    if (!MODES[currentMode]) currentMode = "year";
+
     const app = document.getElementById("app");
     let player = null;
     let isPlaying = false;
     let currentSong = null;
+    let html5QrCode = null;
+
+    function getModeButtonsHTML() {
+      return Object.entries(MODES)
+        .map(([key, cfg]) => `<button class="mode-btn ${currentMode === key ? "active" : ""}" data-mode="${key}">${cfg.label}</button>`)
+        .join("");
+    }
+
+    function bindModeButtons(onChange) {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentMode = btn.dataset.mode;
+          localStorage.setItem("st_mode", currentMode);
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (onChange) onChange(currentMode);
+        });
+      });
+    }
+
+    function extractCardId(text) {
+      const trimmed = (text || "").trim();
+      const matchParam = trimmed.match(/[?&]id=(\d+)/i);
+      if (matchParam) return parseInt(matchParam[1], 10);
+      if (/^\d+$/.test(trimmed)) return parseInt(trimmed, 10);
+      return null;
+    }
 
     if (!cardId) {
-      // Show card picker grid
-      const tiles = songs
-        .map(s => `<a class="song-tile" href="?id=${s.id}">${s.id}</a>`)
-        .join("");
+      // Home view: Mode selector + QR Scanner + Manual card number input
       app.innerHTML = `
         <div class="brand">ScreenTunes</div>
-        <h1>Vyber kartu</h1>
-        <p class="subtitle">Naskenuj QR kód z kartičky nebo vyber číslo karty k přehrání (${songs.length} skladeb).</p>
-        <div class="song-grid">${tiles}</div>
+        <h1>Naskenuj kartu</h1>
+        <p class="subtitle">Vyber, co budete hádat, a namířit kameru na QR kód.</p>
+
+        <div class="section-label">Co hádáme?</div>
+        <div class="mode-group">${getModeButtonsHTML()}</div>
+
+        <div id="reader" style="display:none;"></div>
+        <div class="status-text" id="scan-status"></div>
+
+        <div class="controls">
+          <button class="btn-play" id="btn-scan">📷 Spustit skener QR kódů</button>
+          <button class="btn-danger" id="btn-stop-scan" style="display:none;">⏹ Zastavit kameru</button>
+        </div>
+
+        <form class="manual-input" id="manual-form">
+          <input type="number" id="manual-id" min="1" max="${songs.length}" placeholder="Číslo karty (1–${songs.length})" required />
+          <button type="submit" class="btn-secondary">Otevřít</button>
+        </form>
       `;
+
+      bindModeButtons();
+
+      const btnScan = document.getElementById("btn-scan");
+      const btnStop = document.getElementById("btn-stop-scan");
+      const readerEl = document.getElementById("reader");
+      const scanStatus = document.getElementById("scan-status");
+
+      btnScan.addEventListener("click", async () => {
+        readerEl.style.display = "block";
+        btnScan.style.display = "none";
+        btnStop.style.display = "block";
+        scanStatus.textContent = "Spouštím kameru…";
+
+        try {
+          html5QrCode = new Html5Qrcode("reader");
+          await html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+              const id = extractCardId(decodedText);
+              if (id && id >= 1 && id <= songs.length) {
+                html5QrCode.stop().then(() => {
+                  window.location.href = `?id=${id}`;
+                });
+              } else {
+                scanStatus.textContent = "Neplatný QR kód. Zkus kartu ScreenTunes.";
+              }
+            },
+            () => {}
+          );
+          scanStatus.textContent = "Namířit kameru na QR kód…";
+        } catch (err) {
+          scanStatus.textContent = "Kameru se nepodařilo spustit. Povol přístup v prohlížeči.";
+          readerEl.style.display = "none";
+          btnScan.style.display = "block";
+          btnStop.style.display = "none";
+        }
+      });
+
+      btnStop.addEventListener("click", async () => {
+        if (html5QrCode) {
+          try { await html5QrCode.stop(); } catch (e) {}
+        }
+        readerEl.style.display = "none";
+        btnScan.style.display = "block";
+        btnStop.style.display = "none";
+        scanStatus.textContent = "";
+      });
+
+      document.getElementById("manual-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = parseInt(document.getElementById("manual-id").value, 10);
+        if (val >= 1 && val <= songs.length) {
+          window.location.href = `?id=${val}`;
+        }
+      });
+
     } else {
+      // Card view
       currentSong = songs.find(s => s.id === cardId);
       if (!currentSong) {
         app.innerHTML = `
           <div class="brand">ScreenTunes</div>
           <h1>Karta #${cardId} nenalezena</h1>
           <p class="subtitle">Tato karta ještě není v databázi.</p>
-          <div class="nav-links"><a href="index.html">← Zpět na seznam karet</a></div>
+          <div class="nav-links"><a href="index.html">← Zpět na skener</a></div>
         `;
       } else {
         app.innerHTML = `
           <div class="brand">ScreenTunes</div>
           <div class="card-badge">Karta #${String(currentSong.id).padStart(2, "0")} • ${currentSong.category}</div>
-          <h1>Hádej pohádku!</h1>
-          <p class="subtitle">Pusť si ukázku a zkus uhodnout název filmu a rok premiéry.</p>
+          <h1 id="mode-heading">${MODES[currentMode].prompt}</h1>
+
+          <div class="section-label" style="margin-top:14px;">Co hádáme?</div>
+          <div class="mode-group">${getModeButtonsHTML()}</div>
+
           <div class="status-text" id="status">Připravuji přehrávač…</div>
           <div class="controls">
             <button class="btn-play" id="btn-play" disabled>▶ Přehrát ukázku</button>
             <button class="btn-secondary" id="btn-restart" disabled>↺ Znovu od začátku</button>
             <button class="btn-reveal" id="btn-reveal">👁 Odhalit odpověď</button>
           </div>
+
           <div class="reveal-box" id="reveal-box">
-            <div class="reveal-label">Film / Pohádka</div>
-            <div class="reveal-value">${currentSong.title}</div>
-            <div class="reveal-label">Rok premiéry</div>
-            <div class="reveal-value reveal-year">${currentSong.year}</div>
-            <div class="reveal-label">Název písně</div>
-            <div class="reveal-value">${currentSong.song}</div>
-            <div class="reveal-label">Interpret</div>
-            <div class="reveal-value">${currentSong.artist}</div>
+            <div class="reveal-item" id="rev-year">
+              <div class="reveal-label">Rok premiéry</div>
+              <div class="reveal-value reveal-year">${currentSong.year}</div>
+            </div>
+            <div class="reveal-item" id="rev-title">
+              <div class="reveal-label">Film / Pohádka</div>
+              <div class="reveal-value">${currentSong.title}</div>
+            </div>
+            <div class="reveal-item" id="rev-song">
+              <div class="reveal-label">Název písně</div>
+              <div class="reveal-value">${currentSong.song}</div>
+            </div>
+            <div class="reveal-item">
+              <div class="reveal-label">Interpret</div>
+              <div class="reveal-value" style="font-size:0.98rem;font-weight:600;color:#cbd5e1;">${currentSong.artist}</div>
+            </div>
           </div>
+
           <div class="nav-links">
-            <a href="index.html">← Všechny karty</a>
+            <a href="index.html">📷 Naskenovat další kartu</a>
           </div>
         `;
 
-        // Load YouTube IFrame API
+        const updateModeUI = (mode) => {
+          document.getElementById("mode-heading").textContent = MODES[mode].prompt;
+          document.getElementById("rev-year").classList.toggle("highlighted", mode === "year");
+          document.getElementById("rev-title").classList.toggle("highlighted", mode === "title");
+          document.getElementById("rev-song").classList.toggle("highlighted", mode === "song");
+        };
+        updateModeUI(currentMode);
+        bindModeButtons(updateModeUI);
+
+        document.getElementById("btn-reveal").addEventListener("click", () => {
+          document.getElementById("reveal-box").classList.toggle("visible");
+        });
+
         const tag = document.createElement("script");
         tag.src = "https://www.youtube.com/iframe_api";
         document.body.appendChild(tag);
-
-        document.getElementById("btn-reveal").addEventListener("click", () => {
-          const box = document.getElementById("reveal-box");
-          box.classList.toggle("visible");
-        });
       }
     }
 
@@ -421,8 +623,7 @@
     }
 
     function onPlayerError() {
-      const status = document.getElementById("status");
-      status.textContent = "Video nelze přehrát (možná je blokované vkládání nebo je ID nesprávné).";
+      document.getElementById("status").textContent = "Video nelze přehrát (zkontroluj ID nebo omezení vkládání).";
     }
   </script>
 </body>
