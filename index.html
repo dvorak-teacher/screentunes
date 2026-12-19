@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ScreenTunes</title>
-    <script src="[https://unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)" type="text/javascript"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
         :root {
             --bg: #0f172a;
@@ -102,6 +102,7 @@
 
         #reader {
             width: 100%;
+            min-height: 260px;
             border-radius: 12px;
             overflow: hidden;
             margin: 16px 0;
@@ -257,7 +258,6 @@
         <h2>Naskenuj kartu</h2>
         <p class="subtitle" style="margin-bottom: 10px;">Namiř kameru na QR kód s písničkou</p>
         <div id="reader"></div>
-        <button class="secondary" onclick="goHome()" style="margin-top: 8px;">← Zpět na výběr módu</button>
         <div class="brand-mark-inline" aria-label="LD">
             <span class="letter-d">D</span>
             <span class="letter-l">L</span>
@@ -297,7 +297,7 @@
     <div id="yt-player"></div>
 </div>
 
-<script src="[https://www.youtube.com/iframe_api](https://www.youtube.com/iframe_api)"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
     let currentMode = 'Rok vydání';
@@ -305,7 +305,6 @@
     let songsLoadError = null;
     let currentSongData = null;
     let html5QrCode = null;
-    let ytPlayer = null;
     let isPlaying = false;
     let isScanning = false;
     let isYtReady = false;
@@ -384,32 +383,28 @@
         startScanner();
     }
 
-    function goHome() {
-        stopPlayback();
-        stopScanner();
-        showScreen('screen-start');
-    }
-
     function startScanner() {
         if (isScanning) return;
-        if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode("reader");
-        }
-        isScanning = true;
-        html5QrCode.start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 250, height: 250 } },
-            (decodedText) => {
-                if (!isScanning) return;
+        setTimeout(() => {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+            isScanning = true;
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    if (!isScanning) return;
+                    isScanning = false;
+                    stopScanner();
+                    handleScannedData(decodedText);
+                },
+                () => {}
+            ).catch((err) => {
                 isScanning = false;
-                stopScanner();
-                handleScannedData(decodedText);
-            },
-            () => {}
-        ).catch(() => {
-            isScanning = false;
-            alert("Nepodařilo se spustit kameru. Zkontrolujte oprávnění v prohlížeči.");
-        });
+                alert("Kamera se nespustila: " + err);
+            });
+        }, 100);
     }
 
     function stopScanner() {
