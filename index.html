@@ -157,31 +157,25 @@
 
         .answer-box.visible { display: block; }
 
-        .answer-year {
-            font-size: 2.6rem;
+        /* Dynamické zvýraznění podle zvoleného módu */
+        .answer-box .ans-item {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--muted);
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+
+        .answer-box .ans-item.highlight {
+            font-size: 2rem;
             font-weight: 800;
             color: #6ee7b7;
-            line-height: 1.1;
-            margin-bottom: 8px;
+            line-height: 1.2;
+            margin-bottom: 10px;
         }
 
-        .answer-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 4px;
-        }
-
-        .answer-song {
-            font-size: 1.05rem;
-            font-style: italic;
-            color: #e2e8f0;
-            margin-bottom: 4px;
-        }
-
-        .answer-artist {
-            font-size: 0.92rem;
-            color: var(--muted);
+        .answer-box #ans-year.highlight {
+            font-size: 2.6rem;
         }
 
         /* Monogram L v D — dole vpravo uvnitř okna */
@@ -272,10 +266,10 @@
         <p id="player-status" class="subtitle" style="margin-bottom: 10px;">Připraveno k přehrání</p>
 
         <div id="answer-box" class="answer-box">
-            <div id="ans-year" class="answer-year"></div>
-            <div id="ans-title" class="answer-title"></div>
-            <div id="ans-song" class="answer-song"></div>
-            <div id="ans-artist" class="answer-artist"></div>
+            <div id="ans-year" class="ans-item"></div>
+            <div id="ans-title" class="ans-item"></div>
+            <div id="ans-song" class="ans-item" style="font-style: italic;"></div>
+            <div id="ans-artist" class="ans-item"></div>
         </div>
 
         <div class="btn-group">
@@ -305,6 +299,7 @@
     let songsLoadError = null;
     let currentSongData = null;
     let html5QrCode = null;
+    let ytPlayer = null;
     let isPlaying = false;
     let isScanning = false;
     let isYtReady = false;
@@ -512,12 +507,33 @@
     function revealAnswer() {
         if (!currentSongData) return;
 
-        document.getElementById('ans-year').textContent = currentSongData.year || '';
-        document.getElementById('ans-title').textContent = currentSongData.title || '';
-        document.getElementById('ans-song').textContent = currentSongData.song ? `„${currentSongData.song}“` : '';
-        document.getElementById('ans-artist').textContent = currentSongData.artist || '';
+        const box = document.getElementById('answer-box');
+        const elYear = document.getElementById('ans-year');
+        const elTitle = document.getElementById('ans-title');
+        const elSong = document.getElementById('ans-song');
+        const elArtist = document.getElementById('ans-artist');
 
-        document.getElementById('answer-box').classList.add('visible');
+        elYear.textContent = currentSongData.year || '';
+        elTitle.textContent = currentSongData.title || '';
+        elSong.textContent = currentSongData.song ? `„${currentSongData.song}“` : '';
+        elArtist.textContent = currentSongData.artist || '';
+
+        // Odebrat předchozí zvýraznění
+        [elYear, elTitle, elSong, elArtist].forEach(el => el.classList.remove('highlight'));
+
+        // Zvýraznit a přesunout nahoru podle zvoleného módu
+        if (currentMode.includes('Rok')) {
+            elYear.classList.add('highlight');
+            box.prepend(elYear);
+        } else if (currentMode.includes('Název')) {
+            elTitle.classList.add('highlight');
+            box.prepend(elTitle);
+        } else if (currentMode.includes('Interpret')) {
+            elArtist.classList.add('highlight');
+            box.prepend(elArtist);
+        }
+
+        box.classList.add('visible');
         document.getElementById('btn-reveal').style.display = 'none';
     }
 
