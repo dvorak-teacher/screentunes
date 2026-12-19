@@ -625,6 +625,16 @@
         }
     }
 
+    function updateMediaSession() {
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: 'ScreenTunes',
+                artist: 'Hádej písničku!',
+                album: 'Melodie z obrazovky'
+            });
+        }
+    }
+
     function setPlayingState(playing) {
         isPlaying = playing;
         const btn = document.getElementById('btn-play-pause');
@@ -635,6 +645,7 @@
             btn.textContent = '⏸️ Pozastavit písničku';
             icon.classList.add('playing');
             status.textContent = 'Právě hraje...';
+            updateMediaSession();
         } else {
             btn.textContent = '▶️ Spustit písničku';
             icon.classList.remove('playing');
