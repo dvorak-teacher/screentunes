@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ScreenTunes</title>
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="[https://unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)" type="text/javascript"></script>
     <style>
         :root {
             --bg: #0f172a;
@@ -39,7 +39,7 @@
         .container {
             background-color: var(--card);
             border-radius: 20px;
-            padding: 32px 24px 24px;
+            padding: 32px 24px 20px;
             width: 100%;
             max-width: 440px;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
@@ -157,7 +157,7 @@
         .answer-box.visible { display: block; }
 
         .answer-year {
-            font-size: 2.5rem;
+            font-size: 2.6rem;
             font-weight: 800;
             color: #6ee7b7;
             line-height: 1.1;
@@ -183,12 +183,12 @@
             color: var(--muted);
         }
 
-        /* Monogram L v D uvnitř okna */
+        /* Monogram L v D — dole vpravo uvnitř okna */
         .brand-mark-inline {
             position: relative;
             width: 38px;
             height: 38px;
-            margin: 18px auto 0;
+            margin: 16px 0 0 auto;
             opacity: 0.7;
             user-select: none;
         }
@@ -284,7 +284,7 @@
             <button class="success" onclick="scanNext()">📷 Pokračovat (další karta)</button>
         </div>
 
-        <!-- Monogram místo tlačítka Ukončit hru -->
+        <!-- Monogram dole vpravo místo tlačítka Ukončit hru -->
         <div class="brand-mark-inline" aria-label="LD">
             <span class="letter-d">D</span>
             <span class="letter-l">L</span>
@@ -297,11 +297,12 @@
     <div id="yt-player"></div>
 </div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script src="[https://www.youtube.com/iframe_api](https://www.youtube.com/iframe_api)"></script>
 
 <script>
     let currentMode = 'Rok vydání';
     let songsDB = {};
+    let songsLoadError = null;
     let currentSongData = null;
     let html5QrCode = null;
     let ytPlayer = null;
@@ -312,7 +313,10 @@
 
     // 1. Načtení databáze songs.json
     const songsPromise = fetch('songs.json?v=' + Date.now())
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
         .then(data => {
             songsDB = data;
             const params = new URLSearchParams(window.location.search);
@@ -320,8 +324,9 @@
                 handleScannedData(window.location.href);
             }
         })
-        .catch(() => {
-            console.warn('Soubor songs.json se nepodařilo načíst.');
+        .catch(err => {
+            songsLoadError = err.message;
+            console.error('Chyba načítání songs.json:', err);
         });
 
     // 2. YouTube IFrame API ready
@@ -419,13 +424,20 @@
     }
 
     async function handleScannedData(text) {
-        // Počkáme, až je songs.json určitě načtený
         await songsPromise;
 
         document.getElementById('answer-box').classList.remove('visible');
         document.getElementById('btn-reveal').style.display = 'block';
         document.getElementById('player-mode-label').textContent = 'Hádáme: ' + currentMode;
         document.getElementById('music-icon').textContent = getModeIcon(currentMode);
+
+        showScreen('screen-player');
+
+        if (songsLoadError) {
+            document.getElementById('player-status').textContent = 'Chyba v souboru songs.json (' + songsLoadError + ')';
+            setPlayingState(false);
+            return;
+        }
 
         let rawUrl = text.trim();
         let songId = null;
@@ -434,12 +446,10 @@
             const parsedUrl = new URL(rawUrl);
             songId = parsedUrl.searchParams.get('id');
         } catch (e) {
-            // Pokud v QR kódu není celá URL, ale jen číslo např. "1"
             if (songsDB[rawUrl]) songId = rawUrl;
         }
 
         currentSongData = songId ? songsDB[songId] : null;
-        showScreen('screen-player');
 
         if (!currentSongData) {
             document.getElementById('player-status').textContent = `Karta č. ${songId || '?'} nebyla v songs.json nalezena.`;
