@@ -1,19 +1,524 @@
-<div id="mode-icon" style="font-size: 2.5rem; margin-bottom: 10px;">📅</div>
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScreenTunes</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
 
-<button id="play-btn" onclick="togglePlay()">▶ Spustit</button>
-<button id="reveal-btn" onclick="revealAnswer()">👁 Odhalit odpověď</button>
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
 
-<!-- Sem se vypíšou skutečná data z songs.json -->
-<div id="answer-box" style="display: none; margin-top: 15px; text-align: center;">
-    <div id="ans-year" style="font-size: 2.2rem; font-weight: bold; color: #38bdf8;"></div>
-    <div id="ans-title" style="font-size: 1.2rem; font-weight: bold; margin-top: 6px;"></div>
-    <div id="ans-song" style="font-size: 1rem; font-style: italic; margin-top: 4px;"></div>
-    <div id="ans-artist" style="font-size: 0.9rem; color: #94a3b8; margin-top: 2px;"></div>
-</div>
+        /* Společné prvky */
+        .app-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            color: #f8fafc;
+        }
 
-<button id="next-btn" onclick="nextCard()" style="margin-top: 15px;">Pokračovat</button>
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
 
-<!-- Monogram místo tlačítka Ukončit hru -->
-<div class="monogram-modal" style="margin-top: 18px; font-style: italic; color: #64748b;">
-    D / L
-</div>
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+        }
+
+        .btn-reveal {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+
+        .btn-play {
+            background: #22c55e;
+            color: #052e16;
+        }
+
+        .btn-play.playing {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* Skener */
+        #reader {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #334155;
+            margin-bottom: 16px;
+            background: #020617;
+        }
+
+        /* Plovoucí okno (přehrávač karty) */
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 28px 22px 20px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            min-height: 20px;
+        }
+
+        /* Box s odhalenou odpovědí */
+        #answer-box {
+            display: none;
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 16px;
+            margin: 6px 0 16px;
+            text-align: center;
+        }
+
+        .ans-year {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #38bdf8;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .ans-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 4px;
+        }
+
+        .ans-song {
+            font-size: 1rem;
+            font-style: italic;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+        .ans-artist {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        /* Monogram L v D */
+        .monogram {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            margin-top: 12px;
+            user-select: none;
+        }
+
+        .monogram .d {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            font-style: italic;
+            font-size: 26px;
+            color: #64748b;
+            line-height: 1;
+        }
+
+        .monogram .l {
+            position: absolute;
+            top: 52%;
+            left: 48%;
+            transform: translate(-50%, -50%);
+            font-family: Arial, sans-serif;
+            font-style: italic;
+            font-size: 11px;
+            color: #64748b;
+            line-height: 1;
+        }
+
+        /* Skrytý, ale pro mobil "viditelný" YouTube přehrávač */
+        #yt-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0.01;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. ÚVODNÍ OBRAZOVKA (VÝBĚR MÓDU) -->
+    <div id="screen-home" class="screen active">
+        <div class="app-title">ScreenTunes</div>
+        <div class="subtitle">Vyber herní mód</div>
+
+        <button class="btn btn-primary" onclick="selectMode('year')">📅 Rok vydání</button>
+        <button class="btn btn-secondary" onclick="selectMode('title')">🎬 Název pohádky / filmu</button>
+        <button class="btn btn-secondary" onclick="selectMode('all')">🎵 Všechno dohromady</button>
+
+        <div class="monogram" style="margin-top: 28px;"><span class="d">D</span><span class="l">L</span></div>
+    </div>
+
+    <!-- 2. SKENER QR KÓDŮ -->
+    <div id="screen-scan" class="screen">
+        <div class="app-title">ScreenTunes</div>
+        <div class="subtitle">Naskenuj QR kód z hrací karty</div>
+
+        <div id="reader"></div>
+
+        <button class="btn btn-secondary" onclick="goHome()">← Zpět na výběr módu</button>
+
+        <div class="monogram"><span class="d">D</span><span class="l">L</span></div>
+    </div>
+
+    <!-- 3. PLOVOUCÍ OKNO KARTY (PŘEHRÁVAČ) -->
+    <div id="screen-player" class="screen">
+        <div class="modal-card">
+            <div id="mode-icon" class="mode-icon">📅</div>
+            <div id="status-text" class="status-text">Připraveno k přehrání</div>
+
+            <button id="play-btn" class="btn btn-play" onclick="togglePlay()">▶ Spustit</button>
+            <button id="reveal-btn" class="btn btn-reveal" onclick="revealAnswer()">👁 Odhalit odpověď</button>
+
+            <div id="answer-box">
+                <div id="ans-year" class="ans-year"></div>
+                <div id="ans-title" class="ans-title"></div>
+                <div id="ans-song" class="ans-song"></div>
+                <div id="ans-artist" class="ans-artist"></div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="nextCard()">Pokračovat (další karta)</button>
+
+            <div class="monogram"><span class="d">D</span><span class="l">L</span></div>
+        </div>
+    </div>
+
+    <!-- Skrytý YouTube přehrávač -->
+    <div id="yt-wrapper">
+        <div id="player"></div>
+    </div>
+
+    <script>
+        let songs = [];
+        let currentSong = null;
+        let currentMode = 'year';
+        let html5QrCode = null;
+        let player = null;
+        let isPlayerReady = false;
+        let isPlaying = false;
+        let pendingVideoId = null;
+
+        // 1. Načtení YouTube IFrame API
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '200',
+                width: '200',
+                playerVars: {
+                    autoplay: 0,
+                    controls: 0,
+                    playsinline: 1,
+                    rel: 0
+                },
+                events: {
+                    onReady: () => {
+                        isPlayerReady = true;
+                        if (pendingVideoId) {
+                            player.cueVideoById(pendingVideoId);
+                            pendingVideoId = null;
+                        }
+                    },
+                    onStateChange: (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            isPlaying = true;
+                            updatePlayButton();
+                            setStatus('Přehrává se...');
+                        } else if (event.data === YT.PlayerState.PAUSED) {
+                            isPlaying = false;
+                            updatePlayButton();
+                            setStatus('Pozastaveno');
+                        } else if (event.data === YT.PlayerState.ENDED) {
+                            isPlaying = false;
+                            updatePlayButton();
+                            setStatus('Konec ukázky');
+                        }
+                    },
+                    onError: (e) => {
+                        isPlaying = false;
+                        updatePlayButton();
+                        setStatus('Video nelze přehrát (kód ' + e.data + ')');
+                    }
+                }
+            });
+        }
+
+        // 2. Načtení databáze songs.json
+        async function loadSongs() {
+            try {
+                const res = await fetch('songs.json?v=' + Date.now());
+                const data = await res.json();
+                songs = Array.isArray(data) ? data : (data.songs || []);
+            } catch (err) {
+                console.error('Chyba při načítání songs.json:', err);
+            }
+
+            // Pokud je v URL ?id=..., otevři rovnou kartu
+            const params = new URLSearchParams(window.location.search);
+            const idParam = params.get('id');
+            if (idParam) {
+                openCardById(idParam);
+            }
+        }
+
+        loadSongs();
+
+        // 3. Navigace mezi obrazovkami
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function selectMode(mode) {
+            currentMode = mode;
+            const iconEl = document.getElementById('mode-icon');
+            if (mode === 'year') iconEl.textContent = '📅';
+            else if (mode === 'title') iconEl.textContent = '🎬';
+            else iconEl.textContent = '🎵';
+
+            showScreen('screen-scan');
+            startScanner();
+        }
+
+        function goHome() {
+            stopScanner();
+            stopMusic();
+            showScreen('screen-home');
+        }
+
+        // 4. QR skener
+        function startScanner() {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    stopScanner();
+                    handleScannedText(decodedText);
+                },
+                () => {}
+            ).catch(() => {
+                alert('Nepodařilo se spustit kameru. Povol přístup ke kameře v prohlížeči.');
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().catch(() => {});
+            }
+        }
+
+        function handleScannedText(text) {
+            let id = null;
+            try {
+                const url = new URL(text);
+                id = url.searchParams.get('id');
+            } catch {
+                id = text.trim();
+            }
+            if (id) openCardById(id);
+            else {
+                alert('Neplatný QR kód.');
+                startScanner();
+            }
+        }
+
+        // 5. Načtení konkrétní karty
+        function extractYouTubeId(song) {
+            if (song.youtubeId) return song.youtubeId;
+            if (song.youtube_id) return song.youtube_id;
+            const url = song.youtube || song.url || song.link || '';
+            if (!url) return '';
+            const match = url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : url;
+        }
+
+        function openCardById(id) {
+            const found = songs.find(s => String(s.id) === String(id));
+            if (!found) {
+                alert('Karta č. ' + id + ' nebyla v songs.json nalezena.');
+                showScreen('screen-home');
+                return;
+            }
+
+            currentSong = found;
+            isPlaying = false;
+            updatePlayButton();
+
+            // Reset odpovědi
+            document.getElementById('answer-box').style.display = 'none';
+            document.getElementById('reveal-btn').style.display = 'block';
+            setStatus('Připraveno k přehrání');
+
+            // Nastavit ikonu podle módu
+            const iconEl = document.getElementById('mode-icon');
+            if (currentMode === 'year') iconEl.textContent = '📅';
+            else if (currentMode === 'title') iconEl.textContent = '🎬';
+            else iconEl.textContent = '🎵';
+
+            // Načíst video do přehrávače
+            const videoId = extractYouTubeId(currentSong);
+            if (videoId) {
+                if (isPlayerReady && player) {
+                    player.cueVideoById(videoId);
+                } else {
+                    pendingVideoId = videoId;
+                }
+            } else {
+                setStatus('Chybí odkaz na YouTube video');
+            }
+
+            showScreen('screen-player');
+        }
+
+        // 6. Ovládání hudby
+        function togglePlay() {
+            if (!isPlayerReady || !player) {
+                setStatus('Přehrávač se ještě načítá...');
+                return;
+            }
+            if (isPlaying) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+            }
+        }
+
+        function stopMusic() {
+            if (isPlayerReady && player && typeof player.stopVideo === 'function') {
+                player.stopVideo();
+            }
+            isPlaying = false;
+            updatePlayButton();
+        }
+
+        function updatePlayButton() {
+            const btn = document.getElementById('play-btn');
+            if (isPlaying) {
+                btn.textContent = '⏸ Pozastavit';
+                btn.classList.add('playing');
+            } else {
+                btn.textContent = '▶ Spustit';
+                btn.classList.remove('playing');
+            }
+        }
+
+        function setStatus(msg) {
+            document.getElementById('status-text').textContent = msg;
+        }
+
+        // 7. Odhalení odpovědi (podporuje běžné české i anglické názvy polí v songs.json)
+        function revealAnswer() {
+            if (!currentSong) return;
+
+            const year = currentSong.year ?? currentSong.rok ?? '';
+            const title = currentSong.title ?? currentSong.movie ?? currentSong.pohadka ?? currentSong.film ?? currentSong.nazev ?? '';
+            const song = currentSong.song ?? currentSong.pisen ?? currentSong.pisnicka ?? '';
+            const artist = currentSong.artist ?? currentSong.interpret ?? '';
+
+            document.getElementById('ans-year').textContent = year;
+            document.getElementById('ans-title').textContent = title;
+            document.getElementById('ans-song').textContent = song;
+            document.getElementById('ans-artist').textContent = artist;
+
+            document.getElementById('answer-box').style.display = 'block';
+            document.getElementById('reveal-btn').style.display = 'none';
+        }
+
+        // 8. Další karta
+        function nextCard() {
+            stopMusic();
+            showScreen('screen-scan');
+            startScanner();
+        }
+    </script>
+</body>
+</html>
