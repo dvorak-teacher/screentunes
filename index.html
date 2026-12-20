@@ -423,7 +423,7 @@
     let isPlaying = false;
     let isScanning = false;
     let isYtReady = false;
-    let pendingVideoId = null;
+    let pendingVideo = null;
 
     // 1. Načtení databáze songs.json
     const songsPromise = fetch('songs.json?v=' + Date.now())
@@ -457,9 +457,9 @@
             events: {
                 onReady: () => {
                     isYtReady = true;
-                    if (pendingVideoId) {
-                        ytPlayer.cueVideoById(pendingVideoId);
-                        pendingVideoId = null;
+                    if (pendingVideo) {
+                        ytPlayer.cueVideoById(pendingVideo);
+                        pendingVideo = null;
                     }
                 },
                 onStateChange: (event) => {
@@ -584,13 +584,16 @@
             return;
         }
 
-        const ytId = extractYouTubeId(currentSongData.youtube || '');
-        if (ytId) {
+        const ytParams = extractYouTubeParams(currentSongData.youtube || '');
+        if (ytParams.videoId) {
             document.getElementById('player-status').textContent = 'Připraveno – stiskni Spustit písničku';
+            const cueConfig = { videoId: ytParams.videoId };
+            if (ytParams.startSeconds !== null) cueConfig.startSeconds = ytParams.startSeconds;
+            if (ytParams.endSeconds !== null) cueConfig.endSeconds = ytParams.endSeconds;
             if (isYtReady && ytPlayer) {
-                ytPlayer.cueVideoById(ytId);
+                ytPlayer.cueVideoById(cueConfig);
             } else {
-                pendingVideoId = ytId;
+                pendingVideo = cueConfig;
             }
             setPlayingState(false);
         } else {
@@ -599,11 +602,17 @@
         }
     }
 
-    function extractYouTubeId(url) {
-        if (!url) return null;
-        const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-        const match = url.match(regExp);
-        return (match && match[2].length === 11) ? match[2] : null;
+    function extractYouTubeParams(url) {
+        if (!url) return { videoId: null, startSeconds: null, endSeconds: null };
+        const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        const videoId = m ? m[1] : null;
+        let startSeconds = null;
+        let endSeconds = null;
+        const startMatch = url.match(/[?&](?:t|start)=(\d+)/);
+        if (startMatch) startSeconds = parseInt(startMatch[1], 10);
+        const endMatch = url.match(/[?&]end=(\d+)/);
+        if (endMatch) endSeconds = parseInt(endMatch[1], 10);
+        return { videoId, startSeconds, endSeconds };
     }
 
     function stopPlayback() {
