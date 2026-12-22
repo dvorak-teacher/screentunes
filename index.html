@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>ScreenTunes</title>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
@@ -449,16 +450,17 @@
             height: '200',
             width: '200',
             playerVars: {
-                autoplay: 0,
+                autoplay: 1,
                 controls: 0,
                 playsinline: 1,
-                rel: 0
+                rel: 0,
+                origin: window.location.origin
             },
             events: {
                 onReady: () => {
                     isYtReady = true;
                     if (pendingVideo) {
-                        ytPlayer.cueVideoById(pendingVideo);
+                        ytPlayer.loadVideoById(pendingVideo);
                         pendingVideo = null;
                     }
                 },
@@ -584,16 +586,22 @@
             return;
         }
 
-        const ytParams = extractYouTubeParams(currentSongData.youtube || '');
+        const ytUrl = currentSongData.youtube || currentSongData.url || '';
+        const ytParams = extractYouTubeParams(ytUrl);
+
+        // Podpora samostatných polí start / end v songs.json
+        const startSeconds = (typeof currentSongData.start === 'number') ? currentSongData.start : ytParams.startSeconds;
+        const endSeconds = (typeof currentSongData.end === 'number') ? currentSongData.end : ytParams.endSeconds;
+
         if (ytParams.videoId) {
-            document.getElementById('player-status').textContent = 'Připraveno – stiskni Spustit písničku';
-            const cueConfig = { videoId: ytParams.videoId };
-            if (ytParams.startSeconds !== null) cueConfig.startSeconds = ytParams.startSeconds;
-            if (ytParams.endSeconds !== null) cueConfig.endSeconds = ytParams.endSeconds;
+            document.getElementById('player-status').textContent = 'Spouštím písničku...';
+            const loadConfig = { videoId: ytParams.videoId };
+            if (startSeconds !== null) loadConfig.startSeconds = startSeconds;
+            if (endSeconds !== null) loadConfig.endSeconds = endSeconds;
             if (isYtReady && ytPlayer) {
-                ytPlayer.cueVideoById(cueConfig);
+                ytPlayer.loadVideoById(loadConfig);
             } else {
-                pendingVideo = cueConfig;
+                pendingVideo = loadConfig;
             }
             setPlayingState(false);
         } else {
