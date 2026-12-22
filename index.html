@@ -526,7 +526,14 @@
             isScanning = true;
             html5QrCode.start(
                 { facingMode: "environment" },
-                { fps: 10, qrbox: { width: 240, height: 240 } },
+                { 
+                    fps: 10, 
+                    qrbox: (viewfinderWidth, viewfinderHeight) => {
+                        const width = Math.floor(viewfinderWidth * 0.9);
+                        const height = Math.floor(viewfinderHeight * 0.9);
+                        return { width: width, height: height };
+                    }
+                },
                 (decodedText) => {
                     if (!isScanning) return;
                     isScanning = false;
